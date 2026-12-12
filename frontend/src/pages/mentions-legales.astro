@@ -82,18 +82,13 @@ const block = 'flex flex-col gap-2.5';
           cadre de l’opération. Elles ne sont ni vendues ni cédées.
           {legal.dataRetention && `Durée de conservation : ${legal.dataRetention}.`}
           Vous pouvez exercer vos droits d’accès, de rectification et de
-          suppression en écrivant
-          {
+          suppression {
             contact.email ? (
-              <a href={`mailto:${contact.email}`} class="text-brand-text underline">
-                à {contact.email}
-              </a>
+              <Fragment>en écrivant à <a href={`mailto:${contact.email}`} class="text-brand-text underline">{contact.email}</a>.</Fragment>
             ) : (
-              <a href="/contact" class="text-brand-text underline">
-                via le formulaire de contact
-              </a>
+              <Fragment>via le <a href="/contact" class="text-brand-text underline">formulaire de contact</a>.</Fragment>
             )
-          }.
+          }
         </p>
       </div>
 
