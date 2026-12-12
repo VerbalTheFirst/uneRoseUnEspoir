@@ -1,0 +1,41 @@
+---
+import Placeholder from './Placeholder.astro';
+import { getImageUrl, formatDate } from '../../lib/helpers';
+
+interface Props {
+  /** Article as returned by Strapi. */
+  article: any;
+}
+
+const { article } = Astro.props;
+const imageUrl = getImageUrl(article.image);
+const meta = [
+  article.categorie ?? 'Actualité',
+  article.date && formatDate(article.date),
+]
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<article
+  class="border-beige rounded-card relative flex flex-col overflow-hidden border bg-white"
+>
+  {
+    imageUrl ? (
+      <img src={imageUrl} alt="" class="h-45 w-full object-cover" />
+    ) : (
+      <Placeholder label="image de une" class="h-45 !rounded-none" />
+    )
+  }
+  <div class="flex flex-col gap-2.5 p-5.5">
+    <p class="text-blue text-[13px] font-bold tracking-wider uppercase">{meta}</p>
+    <h3 class="text-xl leading-tight font-bold">{article.titre}</h3>
+    <a
+      href={`/actualites/${article.slug}`}
+      class="text-brand-text text-[15px] font-semibold after:absolute after:inset-0 hover:underline"
+    >
+      Lire l’article <span aria-hidden="true">→</span>
+      <span class="sr-only">: {article.titre}</span>
+    </a>
+  </div>
+</article>

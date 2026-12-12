@@ -12,14 +12,14 @@ export const site = {
     schedule: '',
   },
 
-  minimumDonation: '2 €',
+  minimumDonation: '2\u00a0€',
 
   /** National figures: to be confirmed with the national committee before launch. */
   nationalFigures: {
     year: 2025,
     founded: 1998,
-    crews: '20 000',
-    amount: '2,6 M€',
+    crews: '20\u00a0000',
+    amount: '2,6\u00a0M€',
   },
 
   contact: {
