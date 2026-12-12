@@ -84,14 +84,23 @@ uneRoseUnEspoir/
 | `/secteurs` | SSG | Notre secteur | Refondu |
 | `/action` | SSG | L'opération | Refondu |
 | `/parcours` | SSG | Le parcours | Refondu |
-| `/actualites` + `/[slug]` | SSR | Actualités | Fonctionnel, style à refondre |
-| `/rejoindre` | SSG | Nous rejoindre | Titre seul |
-| `/partenaires` | SSG | Partenaires | Titre seul |
-| `/galeries` | SSR | Galerie | Fonctionnel, style à refondre |
+| `/actualites` + `/[slug]` | SSR | Actualités | Refondu, filtres `?categorie=` |
+| `/rejoindre` | SSG + `/api/benevole` | Nous rejoindre | Refondu (pas de formulaire motard) |
+| `/partenaires` | SSR + `/api/partenaire` | Partenaires | Refondu |
+| `/galeries` | SSR | Galerie | Refondu, groupée par édition |
 | `/contact` | SSG + `/api/contact` (Resend) | Contact | Refondu |
 | `/mentions-legales` | SSG | footer | Refondu |
 
 Redirections 301 (`astro.config.mjs`) : `/association` et `/secteur` → `/secteurs`, `/operation` → `/action`, `/galerie` → `/galeries`.
+
+---
+
+## Formulaires et e-mail
+
+- Envoi **uniquement** via `frontend/src/lib/mail.ts` (changer de compte Resend ou passer au SMTP OVH se fait là). Variables : `RESEND_API_KEY`, `MAIL_FROM`, `CONTACT_EMAIL`, lues au runtime avec `astro:env` ; jamais en dur ni dans les logs.
+- Endpoints : `lib/form-endpoint.ts` (honeypot, consentement, validation), un fichier par formulaire dans `pages/api/`. Choix partagés dans `lib/form-options.ts`.
+- Côté pages : `components/ui/Form.astro` + `FormField.astro`. Jamais de « Merci » sans envoi accepté par le fournisseur. Aucun stockage en base.
+- Catégories d'articles : `lib/categories.ts` doit rester aligné sur l'enum `categorie` du schéma Strapi.
 
 ---
 
@@ -205,7 +214,7 @@ Elles sont documentées en détail dans la page Notion privée du projet.
 
 ### Services tiers
 - [ ] Analytics : à décider
-- [ ] Email "from" Resend : domaine custom à configurer pour la prod
+- [ ] E-mail : compte Resend personnel et expéditeur sandbox pour l'instant ; à remplacer par un compte de l'association ou le SMTP OVH
 - [ ] Email de l'asso pour recevoir les messages de contact : ?
 - [x] Cloudinary : provider configuré dans `backend/config/plugins.ts`, uploads dans dossier `urue/`
 - [x] `STRAPI_URL` configuré dans les env vars Vercel (sert les données du Strapi VPS)

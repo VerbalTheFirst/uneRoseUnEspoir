@@ -57,7 +57,9 @@ Architecture **Headless CMS** découplée :
 │   │   │   ├── actualites/[slug].astro # Détail article (SSR)
 │   │   │   ├── galeries.astro          # Galeries + lightbox
 │   │   │   ├── contact.astro           # Formulaire contact
-│   │   │   ├── api/contact.ts          # API endpoint email (SSR)
+│   │   │   ├── api/*.ts                # Endpoints des formulaires (contact, bénévole, partenaire)
+│   │   │   ├── rejoindre.astro         # Formulaire bénévole
+│   │   │   ├── partenaires.astro       # Formulaire partenaire
 │   │   │   └── *.astro                 # Pages statiques
 │   │   └── styles/
 │   │       └── global.css      # Tailwind v4 + typography

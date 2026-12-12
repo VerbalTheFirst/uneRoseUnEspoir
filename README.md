@@ -47,7 +47,7 @@ cd ../frontend && npm install
 ```bash
 # Frontend — créer le .env
 cp frontend/.env.example frontend/.env
-# Éditer avec vos clés (STRAPI_URL, RESEND_API_KEY, CONTACT_EMAIL)
+# Éditer avec vos clés (STRAPI_URL, RESEND_API_KEY, MAIL_FROM, CONTACT_EMAIL)
 ```
 
 ### Lancer en développement
@@ -78,6 +78,8 @@ npm run dev
 | Galeries | `/galeries` | Photos et vidéos avec lightbox |
 | Secteurs | `/secteurs` | Zones géographiques couvertes |
 | Contact | `/contact` | Formulaire de contact (envoi email via Resend) |
+| Nous rejoindre | `/rejoindre` | Rôles et formulaire bénévole |
+| Partenaires | `/partenaires` | Contreparties, logos et formulaire partenaire |
 
 ## 📖 Documentation
 
