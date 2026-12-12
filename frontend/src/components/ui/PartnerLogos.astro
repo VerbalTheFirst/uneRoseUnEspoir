@@ -21,7 +21,15 @@ const columns = {
 const height = size === 'large' ? 'h-27.5' : 'h-24';
 ---
 
-<ul class:list={['grid gap-4', columns[size]]}>
+<ul
+  class:list={[
+    'grid gap-4',
+    // auto-fill: a single partner keeps a column width instead of stretching
+    partners.length > 0
+      ? 'grid-cols-[repeat(auto-fill,minmax(min(200px,100%),1fr))]'
+      : columns[size],
+  ]}
+>
   {
     partners.length > 0
       ? partners.map((partner: any) => {
