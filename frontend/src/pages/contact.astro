@@ -1,13 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Button from '../components/ui/Button.astro';
 import Card from '../components/ui/Card.astro';
+import Form from '../components/ui/Form.astro';
+import FormField from '../components/ui/FormField.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import Placeholder from '../components/ui/Placeholder.astro';
 import Section from '../components/ui/Section.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import { site } from '../data/site';
-import { contactSubjects } from '../lib/contact';
+import { contactSubjects } from '../lib/form-options';
 
 const { contact, social, nationalFigures: figures } = site;
 
@@ -55,9 +56,6 @@ const faq = [
   },
 ];
 
-const label = 'mb-1.5 block text-sm font-semibold';
-const field =
-  'border-field-strong rounded-field min-h-12 w-full border-[1.5px] bg-white px-3.5 py-2.5 text-base';
 ---
 
 <Layout title="Contact - Une Rose Un Espoir" showCta={false}>
@@ -69,56 +67,19 @@ const field =
   <Section>
     <div class="flex flex-wrap items-start gap-10">
       <div class="border-beige rounded-panel min-w-0 flex-[1_1_480px] border bg-white p-5 sm:p-10">
-        <form
-          id="contact-form"
-          method="post"
-          action="/api/contact"
-          class="flex flex-col gap-4.5"
-        >
+        <Form action="/api/contact" submitLabel="Envoyer">
           <div class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-4.5">
-            <div>
-              <label for="name" class={label}>Nom *</label>
-              <input id="name" name="name" type="text" autocomplete="family-name" maxlength="200" required class={field} />
-            </div>
-            <div>
-              <label for="first-name" class={label}>Prénom *</label>
-              <input id="first-name" name="firstName" type="text" autocomplete="given-name" maxlength="200" required class={field} />
-            </div>
-            <div>
-              <label for="email" class={label}>E-mail *</label>
-              <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required class={field} />
-            </div>
-            <div>
-              <label for="phone" class={label}>Numéro de téléphone</label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="200" placeholder="06 12 34 56 78" class={field} />
-            </div>
+            <FormField label="Nom" name="name" autocomplete="family-name" required />
+            <FormField label="Prénom" name="firstName" autocomplete="given-name" required />
+            <FormField label="E-mail" name="email" type="email" autocomplete="email" required />
+            <FormField label="Numéro de téléphone" name="phone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" />
           </div>
-          <div>
-            <label for="subject" class={label}>Objet</label>
-            <select id="subject" name="subject" class={field}>
-              {contactSubjects.map((subject) => <option>{subject}</option>)}
-            </select>
-          </div>
-          <div>
-            <label for="message" class={label}>Message *</label>
-            <textarea id="message" name="message" rows="5" maxlength="5000" required class:list={[field, 'min-h-35 resize-y']}></textarea>
-          </div>
-          <label for="consent" class="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-medium">
-            <input id="consent" name="consent" type="checkbox" required class="accent-brand size-5 flex-none" />
-            <span>
-              J’accepte que mes données soient utilisées pour être recontacté·e
-              par le secteur (voir
-              <a href="/mentions-legales" class="text-brand-text underline">confidentialité</a>).
-            </span>
-          </label>
-          <div>
-            <Button type="submit" id="contact-submit">Envoyer</Button>
-          </div>
-          <div id="contact-error" role="alert" class="rounded-box border-brand bg-blush border-[1.5px] px-5 py-4" hidden></div>
-          <div id="contact-success" role="status" class="rounded-box border-blue bg-blue-tint border-[1.5px] px-5 py-4" hidden>
+          <FormField label="Objet" name="subject" type="select" options={contactSubjects} />
+          <FormField label="Message" name="message" type="textarea" rows={5} required />
+          <Fragment slot="success">
             <strong>Merci !</strong> Votre message est bien parti. Nous vous répondons au plus vite.
-          </div>
-        </form>
+          </Fragment>
+        </Form>
       </div>
 
       <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
@@ -225,48 +186,10 @@ const field =
 </Layout>
 
 <script>
-  const form = document.getElementById('contact-form') as HTMLFormElement;
-  const successBox = document.getElementById('contact-success')!;
-  const errorBox = document.getElementById('contact-error')!;
-  const submit = document.getElementById('contact-submit') as HTMLButtonElement;
-
-  function showError(text: string) {
-    errorBox.textContent = text;
-    errorBox.hidden = false;
+  // /contact?objet=Inscription%20motard preselects the subject
+  const wanted = new URLSearchParams(location.search).get('objet');
+  const select = document.querySelector<HTMLSelectElement>('#field-subject');
+  if (select && [...select.options].some((option) => option.value === wanted)) {
+    select.value = wanted!;
   }
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    successBox.hidden = true;
-    errorBox.hidden = true;
-    submit.disabled = true;
-    submit.textContent = 'Envoi en cours…';
-
-    const values = new FormData(form);
-    const body = {
-      ...Object.fromEntries(values),
-      consent: values.has('consent'),
-    };
-
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-
-      if (res.ok) {
-        form.reset();
-        successBox.hidden = false;
-      } else {
-        const data = await res.json();
-        showError(data.error || 'Une erreur est survenue.');
-      }
-    } catch {
-      showError('Impossible de contacter le serveur.');
-    } finally {
-      submit.disabled = false;
-      submit.textContent = 'Envoyer';
-    }
-  });
 </script>
