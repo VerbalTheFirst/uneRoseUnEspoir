@@ -15,7 +15,7 @@ export const mainLinks = [
 export const participateLinks = [
   { label: 'Venir au point de collecte', href: '/parcours' },
   { label: 'Devenir bénévole', href: '/rejoindre' },
-  { label: 'Rouler avec nous', href: '/rejoindre' },
+  { label: 'Rouler avec nous', href: '/rejoindre#rouler' },
   { label: 'Devenir partenaire', href: '/partenaires' },
   { label: 'Espace presse', href: '/contact#presse' },
 ];

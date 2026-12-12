@@ -1,8 +1,101 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Form from '../components/ui/Form.astro';
+import FormField from '../components/ui/FormField.astro';
 import PageHero from '../components/ui/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import { volunteerAvailability, volunteerTasks } from '../lib/form-options';
+
+const roles = [
+  {
+    title: 'Accueil',
+    text: 'Recevoir donateurs et curieux sur les points de collecte.',
+  },
+  {
+    title: 'Logistique',
+    text: 'Roses, stands, fléchage du parcours, ravitaillement.',
+  },
+  {
+    title: 'Communication',
+    text: 'Photos, réseaux sociaux, relais auprès des villages.',
+  },
+  {
+    title: 'Comptabilité',
+    text: 'Suivi des dons et remise de chèque à la Ligue.',
+  },
+];
 ---
 
 <Layout title="Nous rejoindre - Une Rose Un Espoir">
-  <PageHero eyebrow="Nous rejoindre" title="Pas besoin d’être motard pour aider." />
+  <PageHero eyebrow="Nous rejoindre" title="Pas besoin d’être motard pour aider.">
+    Une équipe qui se construit dès la première heure, où chacun peut prendre
+    une place à sa mesure. Choisissez votre façon de participer.
+  </PageHero>
+
+  <Section>
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(230px,100%),1fr))] gap-5">
+      {
+        roles.map((role) => (
+          <Card>
+            <h2 class="text-h3 text-brand font-bold">{role.title}</h2>
+            <p class="text-ink-soft">{role.text}</p>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section tone="white" id="benevole">
+    <div class="mx-auto flex w-full max-w-220 flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <h2 class="text-[2rem] leading-tight font-bold">Formulaire bénévole</h2>
+        <p class="text-muted">Les champs marqués * sont obligatoires.</p>
+      </div>
+      <div class="border-beige rounded-panel border p-5 sm:p-10">
+        <Form action="/api/benevole" submitLabel="Je deviens bénévole">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4.5">
+            <FormField label="Prénom et nom" name="name" autocomplete="name" required />
+            <FormField label="E-mail" name="email" type="email" autocomplete="email" required />
+            <FormField label="Téléphone" name="phone" type="tel" autocomplete="tel" />
+            <FormField label="Commune" name="town" autocomplete="address-level2" />
+          </div>
+          <fieldset>
+            <legend class="mb-2 text-sm font-semibold">
+              Je souhaite aider pour…
+            </legend>
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-x-4.5 gap-y-1">
+              {
+                volunteerTasks.map((task) => (
+                  <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-medium">
+                    <input type="checkbox" name="tasks" value={task} class="accent-brand size-5 flex-none" />
+                    {task}
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <FormField label="Disponibilités" name="availability" type="select" options={volunteerAvailability} />
+          <FormField label="Un mot pour nous ?" name="message" type="textarea" />
+          <Fragment slot="success">
+            <strong>Merci !</strong> Votre inscription est bien reçue : un membre du bureau vous recontacte rapidement.
+          </Fragment>
+        </Form>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="rouler">
+    <div class="bg-sand rounded-panel mx-auto flex w-full max-w-220 flex-col items-start gap-4 p-7 sm:p-10">
+      <h2 class="text-[2rem] leading-tight font-bold">Rouler avec nous</h2>
+      <p class="text-body text-ink-soft">
+        Une aventure conviviale : on roule ensemble, en sécurité, pour donner du
+        sens à une sortie.
+      </p>
+      <Button href="/contact?objet=Inscription%20motard">
+        J’inscris mon équipage
+      </Button>
+    </div>
+  </Section>
 </Layout>
