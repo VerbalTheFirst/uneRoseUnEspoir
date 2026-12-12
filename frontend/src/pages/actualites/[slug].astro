@@ -40,7 +40,7 @@ const contentHtml = renderBlocks(article.contenu);
   <article>
     <!-- Back link -->
     <div class="container mx-auto px-4 pt-8">
-      <a href="/actualites" class="text-rose-600 hover:underline inline-block">&larr; Retour aux actualités</a>
+      <a href="/actualites" class="text-brand hover:underline inline-block">&larr; Retour aux actualités</a>
     </div>
 
     <!-- Banner image -->
@@ -57,7 +57,7 @@ const contentHtml = renderBlocks(article.contenu);
     <div class="container mx-auto px-4 py-8 max-w-3xl">
       <!-- Category + Date -->
       <div class="mb-4">
-        <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">{article.categorie ?? 'Actualité'}</span>
+        <span class="text-xs font-bold text-brand uppercase tracking-wider">{article.categorie ?? 'Actualité'}</span>
         {article.date && (
           <span class="text-sm text-gray-400 ml-4">{formatDate(article.date)}</span>
         )}

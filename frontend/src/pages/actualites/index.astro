@@ -25,7 +25,7 @@ try {
 
 <Layout title="Actualités - Une Rose Un Espoir">
   <div class="container mx-auto px-4 py-12">
-    <h1 class="text-4xl font-bold font-heading mb-8 text-rose-600">Actualités</h1>
+    <h1 class="text-4xl font-bold font-heading mb-8 text-brand">Actualités</h1>
 
     {articles.length > 0 ? (
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -40,8 +40,8 @@ try {
                 </div>
               )}
               <div class="p-6 flex flex-col flex-grow">
-                <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">{article.categorie ?? 'Actualité'}</span>
-                <h3 class="text-lg font-bold mt-2 mb-2 font-heading group-hover:text-rose-600 transition-colors">{article.titre}</h3>
+                <span class="text-xs font-bold text-brand uppercase tracking-wider">{article.categorie ?? 'Actualité'}</span>
+                <h3 class="text-lg font-bold mt-2 mb-2 font-heading group-hover:text-brand transition-colors">{article.titre}</h3>
                 {article.date && (
                   <p class="text-sm text-gray-400 mt-auto">{formatDate(article.date)}</p>
                 )}
