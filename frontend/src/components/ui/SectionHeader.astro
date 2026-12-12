@@ -1,0 +1,62 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  /** h1 for the page heading, h2 for sections. */
+  as?: 'h1' | 'h2';
+  align?: 'left' | 'center';
+  onDark?: boolean;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  as: Heading = 'h2',
+  align = 'left',
+  onDark = false,
+  class: className,
+} = Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-3',
+    align === 'center' && 'items-center text-center',
+    className,
+  ]}
+>
+  {
+    eyebrow && (
+      <p
+        class:list={[
+          'text-eyebrow font-bold uppercase',
+          onDark ? 'text-blush-deep' : 'text-brand-text',
+        ]}
+      >
+        {eyebrow}
+      </p>
+    )
+  }
+  <Heading
+    class:list={[
+      'max-w-[860px] font-bold',
+      Heading === 'h1' ? 'text-h1' : 'text-h2',
+      onDark && 'text-white',
+    ]}
+  >
+    {title}
+  </Heading>
+  {
+    Astro.slots.has('default') && (
+      <p
+        class:list={[
+          'text-lead max-w-[760px]',
+          onDark ? 'text-beige-light' : 'text-ink-soft',
+        ]}
+      >
+        <slot />
+      </p>
+    )
+  }
+</div>
