@@ -1,18 +1,164 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Card from '../components/ui/Card.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Placeholder from '../components/ui/Placeholder.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { site } from '../data/site';
+
+const values = [
+  {
+    title: 'Solidarité',
+    text: 'Tout le monde peut aider : donner, distribuer, tenir un stand, communiquer, prêter un local.',
+  },
+  {
+    title: 'Engagement bénévole',
+    text: 'Nous valorisons le temps donné, pas seulement l’argent collecté.',
+  },
+  {
+    title: 'Convivialité',
+    text: 'Un événement familial et festif, pas un gala solennel.',
+  },
+  {
+    title: 'Ancrage local',
+    text: 'Nos villages, nos commerçants, les visages de notre territoire.',
+  },
+  {
+    title: 'Passion moto',
+    text: 'La moto est le véhicule, au sens propre, de notre engagement.',
+  },
+  {
+    title: 'Transparence',
+    text: '100 % reversé à la Ligue : nous le prouvons, chiffres et chèque à l’appui.',
+  },
+];
+
+const territory = [
+  'Un chapelet de communes resserrées le long de la vallée, idéal pour un cortège qui traverse plusieurs villages dans la journée.',
+  'Une identité locale forte et un tissu de commerces, de mairies et d’associations prêts à devenir points de collecte et relais.',
+  'Une fréquentation touristique (randonnée, route des vins, route des Crêtes à proximité) qui donne de la visibilité à l’opération.',
+  'Un territoire qui n’était pas encore couvert : le secteur Centre Alsace comble un blanc sur la carte nationale.',
+];
+
+const goals = [
+  'Faire connaître le secteur auprès des habitants de la vallée de Munster',
+  'Constituer une équipe de bénévoles et un noyau de motards',
+  'Sécuriser 3 à 5 communes partenaires',
+  'Nouer 3 à 8 partenariats locaux',
+  'Réaliser une première collecte — un point de départ',
+];
 ---
 
-<Layout title="Secteurs - Une Rose Un Espoir">
-  <section class="container mx-auto px-4 py-12 max-w-3xl">
-    <h1 class="text-4xl font-bold font-heading mb-8 text-brand">Nos Secteurs</h1>
-    <div class="prose prose-lg max-w-none">
-      <p>
-        L'action "Une Rose Un Espoir" est organisée par secteurs géographiques.
-        Retrouvez ici les informations sur le secteur le plus proche de chez vous.
-      </p>
-      <p>
-        Cette page sera enrichie avec du contenu depuis le panneau d'administration Strapi.
+<Layout title="Notre secteur - Une Rose Un Espoir">
+  <PageHero eyebrow="Notre secteur" title="Nouveau secteur, même engagement.">
+    Le secteur Centre Alsace est né en 2026 de la rencontre entre plusieurs
+    passionnés de moto et de solidarité, réunis autour d’une même envie :
+    porter l’opération nationale Une Rose Un Espoir sur le territoire de la
+    vallée de Munster.
+  </PageHero>
+
+  <Section>
+    <div class="flex flex-wrap items-center gap-12">
+      <div class="text-body flex min-w-0 flex-[1_1_440px] flex-col gap-4.5">
+        <SectionHeader
+          eyebrow="Qui sommes-nous"
+          title="Une équipe locale et bénévole."
+        />
+        <p>
+          Comme les autres secteurs répartis en France, nous sommes une équipe
+          locale et bénévole, autonome dans son organisation, mais fidèle à
+          l’esprit fondateur de l’association née en {
+            site.nationalFigures.founded
+          } : offrir une rose contre un don, pour transformer un geste simple en
+          un vrai soutien à la lutte contre le cancer.
+        </p>
+        <p>
+          Notre bénéficiaire : la Ligue contre le cancer, comité du Haut-Rhin.
+          Le secteur ne prélève aucune commission sur les dons.
+        </p>
+      </div>
+      <div class="min-w-0 flex-[1_1_420px]">
+        <Placeholder label="l’équipe fondatrice du secteur" class="h-95" />
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="sand">
+    <SectionHeader
+      eyebrow="Nos valeurs"
+      title="Sérieux sur la cause, léger sur la forme."
+    />
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
+      {
+        values.map((value) => (
+          <Card>
+            <h3 class="text-h3 text-brand font-bold">{value.title}</h3>
+            <p class="text-ink-soft">{value.text}</p>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section>
+    <div class="flex flex-wrap items-start gap-12">
+      <div class="text-body flex min-w-0 flex-[1_1_420px] flex-col gap-4.5">
+        <SectionHeader
+          eyebrow="Notre territoire"
+          title="La vallée de Munster."
+        />
+        <p>
+          Haut-Rhin, Grand Est. Munster et ses communes voisines forment le cœur
+          de notre zone de collecte.
+        </p>
+        <ul class="flex list-disc flex-col gap-1.5 pl-5 text-base">
+          {territory.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="min-w-0 flex-[1_1_420px]">
+        <Placeholder label="paysage de la vallée de Munster" class="h-105" />
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="white">
+    <div class="flex flex-col gap-3">
+      <SectionHeader eyebrow="L’équipe" title="Le bureau du secteur" />
+      <p class="text-body text-muted">
+        Les visages derrière l’opération. Une question ?
+        <a href="/contact" class="text-brand-text underline">Écrivez-nous.</a>
       </p>
     </div>
-  </section>
+    <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-5">
+      {
+        site.team.map((member) => (
+          <li class="flex flex-col gap-3">
+            <Placeholder
+              label={member.name || member.role}
+              class="aspect-square"
+            />
+            <div>
+              {member.name && <p class="text-body font-bold">{member.name}</p>}
+              <p class="text-brand text-[15px] font-medium">{member.role}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section>
+    <SectionHeader
+      eyebrow="Première édition"
+      title={`Nos objectifs pour ${site.edition.year}`}
+    />
+    <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(210px,100%),1fr))] gap-5">
+      {
+        goals.map((goal) => (
+          <li class="text-body border-blue border-t-3 pt-4">{goal}</li>
+        ))
+      }
+    </ul>
+  </Section>
 </Layout>
