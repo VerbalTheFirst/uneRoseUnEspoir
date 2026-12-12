@@ -1,0 +1,21 @@
+---
+interface Props {
+  tone?: 'cream' | 'white' | 'sand' | 'dark';
+  id?: string;
+}
+
+const { tone = 'cream', id } = Astro.props;
+
+const tones = {
+  cream: '',
+  white: 'bg-white',
+  sand: 'bg-sand',
+  dark: 'bg-ink text-white [&_:focus-visible]:outline-white',
+};
+---
+
+<section id={id} class={tones[tone]}>
+  <div class="wrap py-section flex flex-col gap-9">
+    <slot />
+  </div>
+</section>

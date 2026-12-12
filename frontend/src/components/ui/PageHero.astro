@@ -11,6 +11,14 @@ const { eyebrow, title } = Astro.props;
 
 <section class="bg-blush">
   <div class="wrap pt-18 pb-16">
-    <SectionHeader as="h1" eyebrow={eyebrow} title={title} />
+    {
+      Astro.slots.has('default') ? (
+        <SectionHeader as="h1" eyebrow={eyebrow} title={title}>
+          <slot />
+        </SectionHeader>
+      ) : (
+        <SectionHeader as="h1" eyebrow={eyebrow} title={title} />
+      )
+    }
   </div>
 </section>

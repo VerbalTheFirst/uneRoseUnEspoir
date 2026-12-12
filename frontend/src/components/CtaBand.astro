@@ -1,5 +1,6 @@
 ---
 import Button from './ui/Button.astro';
+import { site } from '../data/site';
 ---
 
 <section class="bg-brand text-white [&_:focus-visible]:outline-white">
@@ -8,7 +9,9 @@ import Button from './ui/Button.astro';
       <h2 class="text-h2 font-bold">
         Cette année, la vallée de Munster roule pour la vie.
       </h2>
-      <p class="text-lg">2&nbsp;€ et une rose peuvent changer beaucoup de choses.</p>
+      <p class="text-lg">
+        {site.minimumDonation} et une rose peuvent changer beaucoup de choses.
+      </p>
     </div>
     <div class="flex flex-wrap gap-3">
       <Button href="/rejoindre" variant="light">Devenir bénévole</Button>
