@@ -32,6 +32,10 @@
   /* Input borders: darker than the mockup to reach 3:1 on white */
   --color-field-strong: #8a8482;
 
+  /* Partnership levels */
+  --color-tier-bronze: #f1e1d6;
+  --color-tier-silver: #e6e6e6;
+
   /* Dark surfaces */
   --color-night: #2a282b;
   --color-night-line: #3a3739;

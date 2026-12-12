@@ -55,6 +55,13 @@ export const site = {
     { role: 'Responsable partenariats', name: '' },
   ],
 
+  /** Amounts of the partnership levels, e.g. "à partir de 100 €". */
+  partnerAmounts: {
+    bronze: '',
+    silver: '',
+    gold: '',
+  },
+
   /** Concrete uses of the funds, from the Haut-Rhin committee of the Ligue. */
   fundsUse: '',
 

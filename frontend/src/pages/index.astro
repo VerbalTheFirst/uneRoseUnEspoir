@@ -6,18 +6,17 @@ import Layout from '../layouts/Layout.astro';
 import ArticleCard from '../components/ui/ArticleCard.astro';
 import Button from '../components/ui/Button.astro';
 import Card from '../components/ui/Card.astro';
+import PartnerLogos from '../components/ui/PartnerLogos.astro';
 import Placeholder from '../components/ui/Placeholder.astro';
 import Section from '../components/ui/Section.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import StatItem from '../components/ui/StatItem.astro';
 import { site } from '../data/site';
 import fetchApi from '../lib/strapi';
-import { getImageUrl } from '../lib/helpers';
 
 // ---------- Data fetching ----------
 
 let articles: any[] = [];
-let partners: any[] = [];
 let strapiOnline = true;
 
 try {
@@ -34,19 +33,6 @@ try {
   // An article without slug would produce a broken link
   articles = latest.filter((article: any) => article.slug);
 } catch (e) {
-  strapiOnline = false;
-}
-
-try {
-  // Direct fetch with deep populate for partenaires.logo (nested component media)
-  const strapiUrl = import.meta.env.STRAPI_URL || 'http://localhost:1337';
-  const res = await fetch(
-    `${strapiUrl}/api/editions?sort=annee:desc&pagination[limit]=1&populate[partenaires][populate][logo]=true`,
-  );
-  const json = await res.json();
-  partners = json.data?.[0]?.partenaires ?? [];
-} catch (e) {
-  console.error('Edition fetch error:', e);
   strapiOnline = false;
 }
 
@@ -280,44 +266,7 @@ const ways = [
       Mairies, commerces et entreprises de la vallée qui rendent l’opération
       possible.
     </SectionHeader>
-    <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(140px,100%),1fr))] gap-4">
-      {
-        partners.length > 0
-          ? partners.map((partner: any) => {
-              const logoUrl = getImageUrl(partner.logo);
-              const content = logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={partner.nom}
-                  class="max-h-16 max-w-full object-contain"
-                />
-              ) : (
-                <span class="font-semibold">{partner.nom}</span>
-              );
-              return (
-                <li class="border-beige rounded-box flex h-24 items-center justify-center border bg-white p-3 text-center">
-                  {partner.url ? (
-                    <a href={partner.url} target="_blank" rel="noopener noreferrer">
-                      {content}
-                    </a>
-                  ) : (
-                    content
-                  )}
-                </li>
-              );
-            })
-          : Array.from({ length: 6 }, () => (
-              <li>
-                <Placeholder
-                  kind="Logo"
-                  label="partenaire"
-                  tone="dashed"
-                  class="h-24"
-                />
-              </li>
-            ))
-      }
-    </ul>
+    <PartnerLogos />
     <div class="flex justify-center">
       <Button href="/partenaires" variant="outline">Devenir partenaire</Button>
     </div>

@@ -1,0 +1,66 @@
+---
+/** Partner logos from Strapi, or empty slots while there is none. */
+import Placeholder from './Placeholder.astro';
+import { getPartners } from '../../lib/partners';
+import { getImageUrl } from '../../lib/helpers';
+
+interface Props {
+  /** Number of placeholder slots. */
+  slots?: number;
+  /** Narrowest column. */
+  size?: 'small' | 'large';
+}
+
+const { slots = 6, size = 'small' } = Astro.props;
+const partners = await getPartners();
+
+const columns = {
+  small: 'grid-cols-[repeat(auto-fit,minmax(min(140px,100%),1fr))]',
+  large: 'grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))]',
+};
+const height = size === 'large' ? 'h-27.5' : 'h-24';
+---
+
+<ul class:list={['grid gap-4', columns[size]]}>
+  {
+    partners.length > 0
+      ? partners.map((partner: any) => {
+          const logoUrl = getImageUrl(partner.logo);
+          const content = logoUrl ? (
+            <img
+              src={logoUrl}
+              alt={partner.nom}
+              class="max-h-16 max-w-full object-contain"
+            />
+          ) : (
+            <span class="font-semibold">{partner.nom}</span>
+          );
+          return (
+            <li
+              class:list={[
+                'border-beige rounded-box flex items-center justify-center border bg-white p-3 text-center',
+                height,
+              ]}
+            >
+              {partner.url ? (
+                <a href={partner.url} target="_blank" rel="noopener noreferrer">
+                  {content}
+                </a>
+              ) : (
+                content
+              )}
+            </li>
+          );
+        })
+      : Array.from({ length: slots }, () => (
+          <li class="bg-white">
+            <Placeholder
+              kind="Logo"
+              label="partenaire"
+              tone="dashed"
+              class={height}
+            />
+          </li>
+        ))
+  }
+</ul>
