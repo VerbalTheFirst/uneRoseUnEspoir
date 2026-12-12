@@ -1,18 +1,150 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Card from '../components/ui/Card.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { site } from '../data/site';
+
+const { edition, minimumDonation, nationalFigures: figures } = site;
+
+const history = [
+  {
+    year: figures.founded,
+    text: 'Tout commence à Coin-sur-Seille, en Moselle. Bernard Braun associe sa passion pour la moto à une collecte pour la lutte contre le cancer : une rose contre un don.',
+  },
+  {
+    year: 2001,
+    text: 'Après un succès immédiat et le soutien de Raymond Meillard, l’initiative essaime. Une association nationale est créée pour fédérer les secteurs.',
+  },
+  {
+    year: figures.year,
+    text: `Plus de ${figures.crews} équipages mobilisés sur un week-end et plus de ${figures.amount} reversés à la Ligue contre le cancer.`,
+  },
+  {
+    year: 2026,
+    text: 'Naissance du secteur Centre Alsace, dans la vallée de Munster.',
+  },
+];
+
+const ritual = [
+  { title: 'Une date fixe', text: `Le ${edition.when}, chaque année.` },
+  {
+    title: 'Une affiche unique',
+    text: 'Votée en assemblée générale par les secteurs, elle habille toute l’édition.',
+  },
+  {
+    title: 'Des cortèges de motards',
+    text: 'Ils parcourent les communes et s’arrêtent sur les marchés, places et commerces.',
+  },
+  {
+    title: 'Une remise de chèque',
+    text: 'Quelques semaines plus tard, au comité départemental de la Ligue contre le cancer.',
+  },
+];
+
+const missions = [
+  'Prévention et promotion des dépistages',
+  'Financement de la recherche contre le cancer',
+  'Soutien aux patients et à leurs proches',
+  'Défense des intérêts des patients auprès des hôpitaux et des institutions',
+];
 ---
 
-<Layout title="L'Action - Une Rose Un Espoir">
-  <section class="container mx-auto px-4 py-12 max-w-3xl">
-    <h1 class="text-4xl font-bold font-heading mb-8 text-brand">L'Action</h1>
-    <div class="prose prose-lg max-w-none">
-      <p>
-        Chaque année, des milliers de bénévoles motards sillonnent les routes de France
-        pour distribuer des roses et collecter des dons en faveur de la lutte contre le cancer.
-      </p>
-      <p>
-        Cette page sera enrichie avec du contenu depuis le panneau d'administration Strapi.
+<Layout title="L'opération - Une Rose Un Espoir">
+  <PageHero
+    eyebrow="L’opération Une Rose Un Espoir"
+    title={`Le cœur des motards, depuis ${figures.founded}.`}
+  >
+    Chaque {edition.when}, des motards de toute la France sillonnent les routes
+    pour proposer une rose contre un don minimum de {minimumDonation}. 100&nbsp;%
+    des dons collectés sont reversés à la Ligue contre le cancer.
+  </PageHero>
+
+  <Section>
+    <SectionHeader
+      eyebrow="Notre histoire"
+      title="D’un village de Moselle à toute la France."
+    />
+    <ol class="flex flex-col">
+      {
+        history.map((entry) => (
+          <li class="border-beige flex flex-wrap gap-x-10 gap-y-3 border-t py-6.5">
+            <span class="font-heading text-stat text-brand flex-[0_0_140px] font-bold">
+              {entry.year}
+            </span>
+            <p class="flex-[1_1_400px] text-lg">{entry.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section tone="white">
+    <SectionHeader eyebrow="Comment ça marche" title="Le rituel annuel" />
+    <ol class="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-5">
+      {
+        ritual.map((step, index) => (
+          <Card as="li">
+            <span class="font-heading text-brand text-[40px] leading-none font-bold">
+              {index + 1}
+            </span>
+            <h3 class="text-h3 font-bold">{step.title}</h3>
+            <p class="text-ink-soft">{step.text}</p>
+          </Card>
+        ))
+      }
+    </ol>
+    <div class="bg-blush rounded-card flex flex-col gap-2 p-7">
+      <h3 class="text-h3 font-bold">Pourquoi une rose ?</h3>
+      <p class="text-body">
+        C’est le symbole fondateur de l’opération depuis {figures.founded} : un
+        geste simple et chaleureux, offert en remerciement d’un don. On ne vend
+        pas de roses — on remercie d’un don libre.
       </p>
     </div>
-  </section>
+  </Section>
+
+  <Section tone="dark">
+    <div class="flex flex-wrap items-start gap-12">
+      <div class="text-body text-beige-light flex min-w-0 flex-[1_1_420px] flex-col gap-4.5">
+        <SectionHeader
+          eyebrow="Le bénéficiaire"
+          title="La Ligue contre le cancer"
+          onDark
+        />
+        <p>
+          Association loi 1901 reconnue d’utilité publique, créée en 1918,
+          apolitique et indépendante financièrement, organisée en 103 comités
+          départementaux. Les dons de notre secteur sont reversés au comité du
+          Haut-Rhin.
+        </p>
+        <p>
+          Une Rose Un Espoir est un collecteur de fonds et un porte-voix ; la
+          Ligue est l’opérateur des missions de terrain.
+        </p>
+      </div>
+      <div class="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5">
+        <ol class="grid grid-cols-[repeat(auto-fit,minmax(min(190px,100%),1fr))] gap-3.5">
+          {
+            missions.map((mission, index) => (
+              <li class="bg-night rounded-card flex flex-col gap-2 p-5.5">
+                <span class="font-heading text-blush-deep text-[26px] font-bold">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span class="leading-[1.45]">{mission}</span>
+              </li>
+            ))
+          }
+        </ol>
+        {
+          site.fundsUse && (
+            <p class="bg-night rounded-card text-beige-light p-6 leading-[1.55]">
+              À quoi servent les fonds dans le Haut-Rhin ? {site.fundsUse}
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </Section>
 </Layout>
