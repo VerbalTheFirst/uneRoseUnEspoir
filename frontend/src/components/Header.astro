@@ -1,88 +1,144 @@
 ---
-const links = [
-  { text: "Accueil", href: "/" },
-  { text: "L'Association", href: "/association" },
-  { text: "L'Action", href: "/action" },
-  { text: "Actualités", href: "/actualites" },
-  { text: "Galeries", href: "/galeries" },
-  { text: "Secteurs", href: "/secteurs" },
-  { text: "Contact", href: "/contact" },
-];
+import Button from './ui/Button.astro';
+import { mainLinks } from '../lib/navigation';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  path === href || path.startsWith(`${href}/`);
+
+const mobileLinks = [{ label: 'Accueil', href: '/' }, ...mainLinks];
 ---
 
-<header class="bg-white shadow-sm sticky top-0 z-50">
-  <div class="container mx-auto px-4 h-20 flex items-center justify-between">
-    <a href="/" class="text-2xl font-bold text-rose-600 font-heading">
-      Une Rose convertie en Espoir
+<header id="site-header" class="border-beige border-b bg-white">
+  <p class="bg-ink px-4 py-2 text-center text-sm text-white">
+    100&nbsp;% des dons sont reversés à la Ligue contre le cancer du Haut-Rhin
+  </p>
+
+  <div class="wrap flex items-center justify-between gap-5 py-3">
+    <a
+      href="/"
+      class="flex"
+      aria-label="Accueil — Une Rose Un Espoir Centre Alsace"
+    >
+      <img
+        src="/logo.svg"
+        alt="Une Rose Un Espoir — Centre Alsace"
+        width="693"
+        height="742"
+        class="nav:h-18 h-14 w-auto"
+      />
     </a>
 
-    <nav class="hidden md:flex gap-6">
-      {links.map(link => (
-        <a href={link.href} class="text-gray-700 hover:text-rose-600 font-medium transition-colors">
-          {link.text}
-        </a>
-      ))}
+    <nav
+      aria-label="Navigation principale"
+      class="max-nav:hidden flex flex-wrap items-center gap-x-5.5 gap-y-1.5"
+    >
+      {
+        mainLinks.map((link) => (
+          <a
+            href={link.href}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            class:list={[
+              'border-b-2 px-1 py-2.5 text-[15px] font-medium transition-colors',
+              isActive(link.href)
+                ? 'border-brand text-brand'
+                : 'hover:text-brand-text border-transparent',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
     </nav>
 
-    <button id="mobile-menu-toggle" class="md:hidden text-gray-700" aria-expanded="false" aria-controls="mobile-menu">
-      <span class="sr-only">Menu</span>
-      <svg id="icon-hamburger" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
-      <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-      </svg>
+    <Button href="/rejoindre" class="max-nav:hidden whitespace-nowrap">
+      Devenir bénévole
+    </Button>
+
+    <button
+      type="button"
+      id="menu-toggle"
+      class="nav:hidden rounded-box border-ink flex size-12 cursor-pointer items-center justify-center border-[1.5px] bg-white"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Ouvrir le menu"
+    >
+      <span data-icon="open">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg
+        >
+      </span>
+      <span data-icon="close" hidden>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg
+        >
+      </span>
     </button>
   </div>
 
-  <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
-    <nav class="container mx-auto px-4 py-4 flex flex-col gap-4">
-      {links.map(link => (
-        <a href={link.href} class="text-gray-700 hover:text-rose-600 font-medium transition-colors py-1">
-          {link.text}
-        </a>
-      ))}
+  <div id="mobile-menu" class="nav:hidden border-beige border-t" hidden>
+    <nav aria-label="Menu mobile" class="wrap flex flex-col pt-2 pb-6">
+      {
+        mobileLinks.map((link) => (
+          <a
+            href={link.href}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            class:list={[
+              'border-beige flex min-h-14 items-center justify-between border-b text-lg font-medium',
+              isActive(link.href) && 'text-brand',
+            ]}
+          >
+            {link.label}
+            <span aria-hidden="true" class="text-brand">
+              ›
+            </span>
+          </a>
+        ))
+      }
+      <Button href="/rejoindre" class="mt-4.5">Devenir bénévole</Button>
     </nav>
   </div>
 </header>
 
 <script>
-  const toggle = document.getElementById('mobile-menu-toggle');
-  const menu = document.getElementById('mobile-menu');
-  const iconHamburger = document.getElementById('icon-hamburger');
-  const iconClose = document.getElementById('icon-close');
+  const header = document.getElementById('site-header')!;
+  const toggle = document.getElementById('menu-toggle')!;
+  const menu = document.getElementById('mobile-menu')!;
 
-  function openMenu() {
-    menu?.classList.remove('hidden');
-    iconHamburger?.classList.add('hidden');
-    iconClose?.classList.remove('hidden');
-    toggle?.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('overflow-hidden');
+  function setMenu(open: boolean) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute(
+      'aria-label',
+      open ? 'Fermer le menu' : 'Ouvrir le menu',
+    );
+    toggle.querySelector<HTMLElement>('[data-icon="open"]')!.hidden = open;
+    toggle.querySelector<HTMLElement>('[data-icon="close"]')!.hidden = !open;
   }
 
-  function closeMenu() {
-    menu?.classList.add('hidden');
-    iconHamburger?.classList.remove('hidden');
-    iconClose?.classList.add('hidden');
-    toggle?.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('overflow-hidden');
-  }
+  toggle.addEventListener('click', () => setMenu(menu.hidden));
 
-  toggle?.addEventListener('click', () => {
-    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-    isOpen ? closeMenu() : openMenu();
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menu.hidden) return;
+    setMenu(false);
+    toggle.focus();
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeMenu();
-  });
-
-  document.addEventListener('click', (e) => {
-    const header = document.querySelector('header');
-    if (!header?.contains(e.target as Node)) closeMenu();
-  });
-
-  menu?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', closeMenu);
+  document.addEventListener('click', (event) => {
+    if (!header.contains(event.target as Node)) setMenu(false);
   });
 </script>

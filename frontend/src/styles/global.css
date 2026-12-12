@@ -60,8 +60,8 @@
   /* Layout */
   --container-page: 75rem;
   --spacing-section: 5rem;
-  /* Below this width the header switches to the burger menu */
-  --breakpoint-nav: 68.75rem;
+  /* Below this width the 8 links no longer fit: burger menu */
+  --breakpoint-nav: 75rem;
 
   /* Radii (pills use rounded-full) */
   --radius-field: 0.5rem;
