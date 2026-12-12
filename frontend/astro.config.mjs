@@ -12,6 +12,14 @@ export default defineConfig({
   // This allows article detail pages and the contact API to render server-side
   integrations: [react()],
 
+  // Former URL of a removed page, plus the singular names used in the mockup
+  redirects: {
+    '/association': '/secteurs',
+    '/secteur': '/secteurs',
+    '/operation': '/action',
+    '/galerie': '/galeries',
+  },
+
   vite: {
     plugins: [tailwindcss()]
   },

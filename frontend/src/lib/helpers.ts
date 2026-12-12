@@ -32,3 +32,20 @@ export function blocksToText(blocks: any[], maxLength = 300): string {
     .join(' ')
     .substring(0, maxLength);
 }
+
+/** Line above an article title: category and date. */
+export function articleMeta(article: any): string {
+  return [
+    article.categorie ?? 'Actualité',
+    article.date && formatDate(article.date),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** First lines of a Blocks content, cut on a word boundary. */
+export function excerpt(blocks: any[], maxLength = 140): string {
+  const text = blocksToText(blocks, maxLength + 1).trim();
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength).replace(/\s+\S*$/, '')}…`;
+}

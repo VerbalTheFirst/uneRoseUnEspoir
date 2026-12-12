@@ -1,0 +1,64 @@
+---
+interface Props {
+  label: string;
+  name: string;
+  type?: 'text' | 'email' | 'tel' | 'select' | 'textarea';
+  required?: boolean;
+  autocomplete?: string;
+  placeholder?: string;
+  /** Choices of a select. */
+  options?: string[];
+  /** Height of a textarea. */
+  rows?: number;
+}
+
+const {
+  label,
+  name,
+  type = 'text',
+  required = false,
+  autocomplete,
+  placeholder,
+  options = [],
+  rows = 3,
+} = Astro.props;
+
+const id = `field-${name}`;
+const control =
+  'border-field-strong rounded-field min-h-12 w-full border-[1.5px] bg-white px-3.5 py-2.5 text-base';
+---
+
+<div>
+  <label for={id} class="mb-1.5 block text-sm font-semibold">
+    {label}{required && ' *'}
+  </label>
+  {
+    type === 'select' ? (
+      <select id={id} name={name} class={control}>
+        {options.map((option) => (
+          <option>{option}</option>
+        ))}
+      </select>
+    ) : type === 'textarea' ? (
+      <textarea
+        id={id}
+        name={name}
+        rows={rows}
+        maxlength="5000"
+        required={required}
+        class:list={[control, 'resize-y']}
+      />
+    ) : (
+      <input
+        id={id}
+        name={name}
+        type={type}
+        maxlength="200"
+        required={required}
+        autocomplete={autocomplete}
+        placeholder={placeholder}
+        class={control}
+      />
+    )
+  }
+</div>

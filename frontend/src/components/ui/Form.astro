@@ -1,0 +1,105 @@
+---
+/**
+ * Form sent as JSON to a site endpoint, with consent, honeypot and status
+ * messages. Fields go in the default slot, the confirmation text in "success".
+ */
+import Button from './Button.astro';
+import { honeypotField } from '../../lib/form-options';
+
+interface Props {
+  action: string;
+  submitLabel: string;
+}
+
+const { action, submitLabel } = Astro.props;
+---
+
+<form data-site-form method="post" action={action} class="flex flex-col gap-4.5">
+  <slot />
+
+  <div class="absolute -left-[9999px]" aria-hidden="true">
+    <label>
+      Ne pas remplir ce champ
+      <input type="text" name={honeypotField} tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+
+  <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-medium">
+    <input name="consent" type="checkbox" required class="accent-brand size-5 flex-none" />
+    <span>
+      J’accepte que mes données soient utilisées pour être recontacté·e par le
+      secteur (voir
+      <a href="/mentions-legales" class="text-brand-text underline">confidentialité</a>).
+    </span>
+  </label>
+
+  <noscript>
+    <p class="text-brand-text font-semibold">
+      JavaScript est nécessaire pour envoyer ce formulaire.
+    </p>
+  </noscript>
+
+  <div>
+    <Button type="submit">{submitLabel}</Button>
+  </div>
+
+  <div data-form-error role="alert" class="rounded-box border-brand bg-blush border-[1.5px] px-5 py-4" hidden></div>
+  <div data-form-success role="status" class="rounded-box border-blue bg-blue-tint border-[1.5px] px-5 py-4" hidden>
+    <slot name="success" />
+  </div>
+</form>
+
+<script>
+  const failure =
+    'L’envoi a échoué : votre demande n’a pas été transmise. Réessayez dans quelques minutes.';
+
+  document
+    .querySelectorAll<HTMLFormElement>('form[data-site-form]')
+    .forEach((form) => {
+      const successBox = form.querySelector<HTMLElement>('[data-form-success]')!;
+      const errorBox = form.querySelector<HTMLElement>('[data-form-error]')!;
+      const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+      const label = submit.textContent;
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        successBox.hidden = true;
+        errorBox.hidden = true;
+        submit.disabled = true;
+        submit.textContent = 'Envoi en cours…';
+
+        const values = new FormData(form);
+        const body: Record<string, unknown> = {};
+        for (const key of new Set(values.keys())) {
+          const all = values.getAll(key);
+          body[key] = all.length > 1 ? all : all[0];
+        }
+        body.consent = values.has('consent');
+
+        let error = failure;
+        try {
+          const res = await fetch(form.getAttribute('action')!, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          // A confirmation is shown only when the server says the email left
+          if (res.ok && data.success === true) error = '';
+          else if (data.error) error = data.error;
+        } catch {
+          // Network error or non-JSON answer: keep the generic message
+        }
+
+        if (error) {
+          errorBox.textContent = error;
+          errorBox.hidden = false;
+        } else {
+          form.reset();
+          successBox.hidden = false;
+        }
+        submit.disabled = false;
+        submit.textContent = label;
+      });
+    });
+</script>

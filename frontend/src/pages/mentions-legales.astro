@@ -1,0 +1,114 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import { site } from '../data/site';
+
+const { legal, contact } = site;
+const isIncomplete = [...Object.values(legal), contact.email].some(
+  (value) => !value,
+);
+
+const heading = 'text-h3 font-bold';
+const block = 'flex flex-col gap-2.5';
+---
+
+<Layout title="Mentions légales - Une Rose Un Espoir" showCta={false}>
+  {
+    isIncomplete ? (
+      <PageHero
+        eyebrow="Informations légales"
+        title="Mentions légales et confidentialité"
+      >
+        Les informations ci-dessous sont à compléter et valider avant la mise en
+        ligne du site.
+      </PageHero>
+    ) : (
+      <PageHero
+        eyebrow="Informations légales"
+        title="Mentions légales et confidentialité"
+      />
+    )
+  }
+
+  <Section tone="white">
+    <div class="text-body flex max-w-205 flex-col gap-8">
+      <div class={block}>
+        <h2 class={heading}>Éditeur du site</h2>
+        <p>
+          Une Rose Un Espoir — Secteur Centre Alsace, association loi 1901 {
+            legal.status
+          }.
+          {legal.headOffice && <span class="block">Siège : {legal.headOffice}.</span>}
+          {
+            legal.publicationDirector && (
+              <span class="block">
+                Responsable de la publication : {legal.publicationDirector}.
+              </span>
+            )
+          }
+          {contact.email && <span class="block">Contact : {contact.email}.</span>}
+        </p>
+      </div>
+
+      <div class={block}>
+        <h2 class={heading}>Hébergement</h2>
+        <p>
+          {legal.host && `${legal.host}. `}Contenu géré avec le CMS Strapi.
+        </p>
+      </div>
+
+      <div class={block}>
+        <h2 class={heading}>Association nationale</h2>
+        <p>
+          Une Rose Un Espoir — comité national, 11 rue Saussaie en Mi-Terre,
+          57130 Jouy-aux-Arches. uneroseunespoir.com
+        </p>
+      </div>
+
+      <div class={block}>
+        <h2 class={heading}>Bénéficiaire des dons</h2>
+        <p>
+          100&nbsp;% des dons collectés sont reversés à la Ligue contre le
+          cancer, comité du Haut-Rhin, association reconnue d’utilité publique.
+        </p>
+      </div>
+
+      <div class={block}>
+        <h2 class={heading}>Données personnelles (RGPD)</h2>
+        <p>
+          Les informations saisies dans les formulaires (contact, bénévole,
+          motard, partenaire) servent uniquement à vous recontacter dans le
+          cadre de l’opération. Elles ne sont ni vendues ni cédées.
+          {legal.dataRetention && `Durée de conservation : ${legal.dataRetention}.`}
+          Vous pouvez exercer vos droits d’accès, de rectification et de
+          suppression {
+            contact.email ? (
+              <Fragment>en écrivant à <a href={`mailto:${contact.email}`} class="text-brand-text underline">{contact.email}</a>.</Fragment>
+            ) : (
+              <Fragment>via le <a href="/contact" class="text-brand-text underline">formulaire de contact</a>.</Fragment>
+            )
+          }
+        </p>
+      </div>
+
+      {
+        legal.cookies && (
+          <div class={block}>
+            <h2 class={heading}>Cookies</h2>
+            <p>{legal.cookies}</p>
+          </div>
+        )
+      }
+
+      <div class={block}>
+        <h2 class={heading}>Propriété intellectuelle</h2>
+        <p>
+          Le nom, le logo et l’affiche Une Rose Un Espoir sont la propriété de
+          l’association nationale et utilisés avec son accord.
+          {legal.photoCredits && `Crédits photos : ${legal.photoCredits}.`}
+        </p>
+      </div>
+    </div>
+  </Section>
+</Layout>

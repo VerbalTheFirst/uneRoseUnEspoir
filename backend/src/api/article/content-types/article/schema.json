@@ -34,8 +34,14 @@
     },
     "categorie": {
       "type": "enumeration",
-      "enum": ["Actualité", "Presse", "Événement"],
-      "default": "Actualité"
+      "enum": [
+        "Lancement",
+        "Événement",
+        "Bénévolat",
+        "Partenaires",
+        "Mission",
+        "Coulisses"
+      ]
     },
     "edition": {
       "type": "relation",

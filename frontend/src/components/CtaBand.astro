@@ -1,0 +1,21 @@
+---
+import Button from './ui/Button.astro';
+import { site } from '../data/site';
+---
+
+<section class="bg-brand text-white [&_:focus-visible]:outline-white">
+  <div class="wrap flex flex-wrap items-center justify-between gap-7 py-16">
+    <div class="flex flex-[1_1_420px] flex-col gap-2.5">
+      <h2 class="text-h2 font-bold">
+        Cette année, la vallée de Munster roule pour la vie.
+      </h2>
+      <p class="text-lg">
+        {site.minimumDonation} et une rose peuvent changer beaucoup de choses.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <Button href="/rejoindre" variant="light">Devenir bénévole</Button>
+      <Button href="/parcours" variant="outline" onDark>Voir le parcours</Button>
+    </div>
+  </div>
+</section>

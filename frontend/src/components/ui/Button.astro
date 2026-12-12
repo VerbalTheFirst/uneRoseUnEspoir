@@ -1,0 +1,44 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = Omit<HTMLAttributes<'a'>, 'type'> & {
+  /** solid: red pill. outline: bordered pill. light: white pill, for red backgrounds. */
+  variant?: 'solid' | 'outline' | 'light';
+  /** White outline, for dark or red backgrounds (outline variant only). */
+  onDark?: boolean;
+  /** Button type, used when no href is given. */
+  type?: 'button' | 'submit' | 'reset';
+};
+
+const {
+  variant = 'solid',
+  onDark = false,
+  href,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const variants = {
+  solid: 'bg-brand text-white hover:bg-brand-hover',
+  outline: onDark
+    ? 'border-2 border-white text-white hover:bg-white/10'
+    : 'border-2 border-ink text-ink hover:bg-ink hover:text-white',
+  light: 'bg-white text-brand-hover hover:bg-blush',
+};
+
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  class:list={[
+    'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full px-6 text-center font-semibold transition-colors disabled:cursor-wait disabled:opacity-50',
+    variants[variant],
+    className,
+  ]}
+  href={href}
+  type={href ? undefined : type}
+  {...rest}
+>
+  <slot />
+</Tag>

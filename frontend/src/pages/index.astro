@@ -1,192 +1,274 @@
 ---
+// SSR: the latest news must show up as soon as they are published in the CMS
 export const prerender = false;
+
 import Layout from '../layouts/Layout.astro';
+import ArticleCard from '../components/ui/ArticleCard.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import PartnerLogos from '../components/ui/PartnerLogos.astro';
+import Placeholder from '../components/ui/Placeholder.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import StatItem from '../components/ui/StatItem.astro';
+import { site } from '../data/site';
 import fetchApi from '../lib/strapi';
-import { getImageUrl, formatDate, blocksToText } from '../lib/helpers';
 
 // ---------- Data fetching ----------
 
 let articles: any[] = [];
-let edition: any = null;
 let strapiOnline = true;
 
 try {
-  articles = await fetchApi<any[]>({
-    endpoint: 'articles',
-    query: {
-      'sort': 'date:desc',
-      'pagination[limit]': '3',
-      'populate': '*',
-    },
-    wrappedByKey: 'data',
-  }) ?? [];
+  const latest =
+    (await fetchApi<any[]>({
+      endpoint: 'articles',
+      query: {
+        sort: 'date:desc',
+        'pagination[limit]': '3',
+        populate: '*',
+      },
+      wrappedByKey: 'data',
+    })) ?? [];
+  // An article without slug would produce a broken link
+  articles = latest.filter((article: any) => article.slug);
 } catch (e) {
   strapiOnline = false;
 }
 
-try {
-  // Direct fetch with deep populate for partenaires.logo (nested component media)
-  const strapiUrl = import.meta.env.STRAPI_URL || 'http://localhost:1337';
-  const editionUrl = `${strapiUrl}/api/editions?sort=annee:desc&pagination[limit]=1&populate[affiche]=true&populate[partenaires][populate][logo]=true`;
-  const res = await fetch(editionUrl);
-  const json = await res.json();
-  if (json.data && json.data.length > 0) {
-    edition = json.data[0];
-  }
-} catch (e) {
-  console.error('Edition fetch error:', e);
-  strapiOnline = false;
-}
+// ---------- Editorial content ----------
 
+const { edition, minimumDonation, nationalFigures: figures } = site;
 
+const stats = [
+  {
+    value: String(figures.founded),
+    label: 'Naissance de l’opération en Moselle',
+  },
+  {
+    value: `${figures.crews}+`,
+    label: `équipages mobilisés en ${figures.year}, partout en France`,
+  },
+  {
+    value: `${figures.amount}+`,
+    label: `reversés à la Ligue contre le cancer en ${figures.year}`,
+  },
+  { value: '100 %', label: 'des dons reversés à la Ligue contre le cancer' },
+];
+
+const steps = [
+  {
+    title: 'Les motards sillonnent la vallée',
+    text: `Le ${edition.when}, un cortège traverse les villages de la vallée de Munster et s’arrête sur les marchés, places et commerces.`,
+  },
+  {
+    title: `Vous faites un don, dès ${minimumDonation}`,
+    text: 'Un geste simple, accessible à tous, en famille, sur le pas de la porte.',
+  },
+  {
+    title: 'Une rose en remerciement',
+    text: 'La rose n’est pas vendue : c’est un symbole de remerciement. 100 % des dons partent à la Ligue contre le cancer du Haut-Rhin.',
+  },
+];
+
+const ways = [
+  {
+    title: 'Donner',
+    text: `Le jour J, sur le passage du cortège : un don dès ${minimumDonation}, une rose en remerciement.`,
+    link: 'Voir le parcours',
+    href: '/parcours',
+  },
+  {
+    title: 'Devenir bénévole',
+    text: 'Accueil, logistique, communication, comptabilité : chacun trouve sa place. Pas besoin d’être motard pour aider.',
+    link: 'Je m’inscris',
+    href: '/rejoindre',
+  },
+  {
+    title: 'Rouler avec nous',
+    text: 'Motards et passagers, rejoignez le cortège : une sortie conviviale qui a du sens.',
+    link: 'Inscrire mon équipage',
+    href: '/rejoindre#rouler',
+  },
+  {
+    title: 'Devenir partenaire',
+    text: 'Commerçants, entreprises, mairies : accueillez un point de collecte ou soutenez l’opération.',
+    link: 'Découvrir l’offre',
+    href: '/partenaires',
+  },
+];
 ---
 
 <Layout title="Une Rose Un Espoir - Accueil">
+  <section class="bg-blush overflow-hidden">
+    <div class="wrap flex flex-wrap items-center gap-12 pt-18 pb-20">
+      <div class="flex min-w-0 flex-[1_1_480px] flex-col gap-5.5">
+        <p class="text-eyebrow text-brand-text font-bold uppercase">
+          Secteur Centre Alsace · Vallée de Munster
+        </p>
+        <h1 class="text-display font-bold">
+          Une rose contre un don, un espoir pour tous.
+        </h1>
+        <p class="text-lead text-ink-soft max-w-150">
+          Le secteur Centre Alsace d’Une Rose Un Espoir rassemble motards,
+          bénévoles et habitants de la vallée de Munster pour soutenir la lutte
+          contre le cancer, au profit de la Ligue contre le cancer du Haut-Rhin.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <Button href="/rejoindre">Devenir bénévole</Button>
+          <Button href="/parcours" variant="outline">Voir le parcours</Button>
+        </div>
+      </div>
 
-  {/* ────────── HERO ────────── */}
-  <section class="relative bg-rose-600 text-white overflow-hidden">
-    <div class="absolute inset-0 bg-gradient-to-br from-rose-700 to-rose-500"></div>
-    <div class="container mx-auto px-4 py-28 relative z-10 text-center">
-      <h1 class="text-4xl md:text-6xl font-bold font-heading mb-6">
-        Une Rose, Un Espoir
-      </h1>
-      <p class="text-xl md:text-2xl mb-10 max-w-2xl mx-auto opacity-90">
-        Les motards s'unissent contre le cancer.<br />
-        Rejoignez-nous pour la prochaine édition.
-      </p>
-      <div class="flex flex-wrap gap-4 justify-center">
-        <a href="/action" class="inline-block bg-white text-rose-600 font-bold py-3 px-8 rounded-full hover:bg-gray-100 transition-colors">
-          Découvrir l'action
-        </a>
-        <a href="/galeries" class="inline-block border-2 border-white text-white font-bold py-3 px-8 rounded-full hover:bg-white/10 transition-colors">
-          📸 Voir la galerie
-        </a>
+      <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-4">
+        <div class="rounded-panel flex justify-center bg-white p-7">
+          <img
+            src="/logo.svg"
+            alt="Logo Une Rose Un Espoir — Le cœur des motards — Centre Alsace"
+            width="693"
+            height="742"
+            class="h-auto w-full max-w-85"
+          />
+        </div>
+        <div class="bg-ink rounded-card flex items-center gap-4.5 px-6 py-5.5 text-white">
+          <div class="bg-brand rounded-box flex-none px-3.5 py-2.5 text-center">
+            <div class="font-heading text-[28px] leading-none font-bold">
+              {edition.month}
+            </div>
+            <div class="text-[13px]">{edition.year}</div>
+          </div>
+          <div>
+            <p class="text-body font-bold">Première édition · {edition.when}</p>
+            <p class="text-beige-light mt-1 text-[15px]">
+              Vallée de Munster{edition.schedule && ` · ${edition.schedule}`}
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  {/* ────────── EDITION COURANTE ────────── */}
-  <section class="py-16 bg-white">
-    <div class="container mx-auto px-4">
-      {edition ? (
-        <div class="flex flex-col md:flex-row items-center gap-12">
-          {/* Affiche */}
-          <div class="md:w-5/12">
-            {getImageUrl(edition.affiche) ? (
-              <img
-                src={getImageUrl(edition.affiche)!}
-                alt={`Affiche édition ${edition.annee}`}
-                class="rounded-lg shadow-lg w-full max-w-md mx-auto"
-              />
-            ) : (
-              <div class="bg-gray-100 aspect-[3/4] rounded-lg flex items-center justify-center text-gray-400 max-w-md mx-auto">
-                <span class="text-6xl">🌹</span>
-              </div>
-            )}
-          </div>
-          {/* Infos */}
-          <div class="md:w-7/12">
-            <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">Édition en cours</span>
-            <h2 class="text-3xl font-bold font-heading mt-2 mb-4 text-gray-800">
-              Édition {edition.annee}
-            </h2>
-
-            {edition.date_action && (
-              <p class="text-lg font-semibold text-rose-600 mb-3">
-                📅 {formatDate(edition.date_action)}
-              </p>
-            )}
-
-            {edition.montant_collecte && (
-              <div class="bg-rose-50 rounded-lg p-4 mb-4 inline-block">
-                <span class="text-3xl font-bold text-rose-600">
-                  {edition.montant_collecte.toLocaleString('fr-FR')} €
-                </span>
-                <span class="text-gray-600 ml-2">collectés</span>
-              </div>
-            )}
-
-            {edition.description && (
-              <p class="text-gray-600 leading-relaxed mb-6">
-                {blocksToText(edition.description)}
-              </p>
-            )}
-
-            {edition.partenaires && edition.partenaires.length > 0 && (
-              <div class="mt-6">
-                <span class="text-sm text-gray-500 uppercase tracking-wider font-semibold">Partenaires</span>
-                <div class="flex flex-wrap gap-4 mt-3 items-center">
-                  {edition.partenaires.map((p: any) => {
-                    const logoUrl = getImageUrl(p.logo);
-                    const inner = logoUrl ? (
-                      <img src={logoUrl} alt={p.nom} class="h-10 max-w-[120px] object-contain" title={p.nom} />
-                    ) : (
-                      <span>{p.nom}</span>
-                    );
-                    return p.url ? (
-                      <a href={p.url} target="_blank" rel="noopener noreferrer" class="bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg hover:shadow-sm transition-shadow flex items-center gap-2 text-sm text-gray-700 hover:text-rose-600">
-                        {inner}
-                        {logoUrl && <span class="text-xs text-gray-400">{p.nom}</span>}
-                      </a>
-                    ) : (
-                      <span class="bg-gray-50 border border-gray-200 px-4 py-2 rounded-lg flex items-center gap-2 text-sm text-gray-700">
-                        {inner}
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div class="text-center py-12">
-          <span class="text-6xl block mb-4">🌹</span>
-          <h2 class="text-2xl font-bold font-heading text-gray-800 mb-2">Prochaine édition à venir</h2>
-          <p class="text-gray-500">Les informations seront bientôt disponibles.</p>
-        </div>
-      )}
+  <section class="border-beige border-b bg-white" aria-label="Chiffres clés">
+    <div class="wrap py-11">
+      <div class="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-7">
+        {stats.map((stat) => <StatItem {...stat} />)}
+      </div>
+      <p class="text-muted mt-4.5 text-[13px]">
+        Chiffres nationaux de l’association Une Rose Un Espoir, édition {figures.year}.
+      </p>
     </div>
   </section>
 
-  {/* ────────── DERNIÈRES ACTUALITÉS ────────── */}
-  <section class="py-16 bg-gray-50">
-    <div class="container mx-auto px-4">
-      <h2 class="text-3xl font-bold font-heading mb-12 text-center text-gray-800">Dernières Actualités</h2>
-      {articles.length > 0 ? (
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {articles.map((article: any) => (
-            <a href={`/actualites/${article.slug}`} class="group">
-              <article class="bg-white rounded-lg shadow-sm overflow-hidden group-hover:shadow-md transition-shadow h-full flex flex-col">
-                {getImageUrl(article.image) ? (
-                  <img src={getImageUrl(article.image)!} alt={article.titre} class="h-48 w-full object-cover" />
-                ) : (
-                  <div class="h-48 bg-gray-100 flex items-center justify-center text-gray-300">
-                    <span class="text-4xl">📰</span>
-                  </div>
-                )}
-                <div class="p-6 flex flex-col flex-grow">
-                  <span class="text-xs font-bold text-rose-600 uppercase tracking-wider">{article.categorie ?? 'Actualité'}</span>
-                  <h3 class="text-lg font-bold mt-2 mb-2 font-heading group-hover:text-rose-600 transition-colors">{article.titre}</h3>
-                  {article.date && (
-                    <p class="text-sm text-gray-400 mt-auto">{formatDate(article.date)}</p>
-                  )}
-                </div>
-              </article>
+  <Section>
+    <SectionHeader
+      eyebrow="Comment ça marche"
+      title="Un geste simple, un vrai soutien."
+    />
+    <ol class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
+      {
+        steps.map((step, index) => (
+          <Card as="li">
+            <span class="font-heading text-brand text-5xl leading-none font-bold">
+              {index + 1}
+            </span>
+            <h3 class="text-h3 font-bold">{step.title}</h3>
+            <p class="text-ink-soft">{step.text}</p>
+          </Card>
+        ))
+      }
+    </ol>
+    <p>
+      <a href="/action" class="text-brand-text font-semibold hover:underline">
+        En savoir plus sur l’opération <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  </Section>
+
+  <Section tone="dark">
+    <div class="flex flex-wrap items-center gap-12">
+      <div class="flex min-w-0 flex-[1_1_420px] flex-col items-start gap-4.5">
+        <SectionHeader
+          eyebrow="Le parcours"
+          title="Un cortège, un territoire, un seul objectif."
+          onDark
+        />
+        <p class="text-body text-beige-light">
+          Le cortège traversera Munster et les communes voisines de la vallée.
+          Le tracé détaillé, les horaires de passage et les points de collecte
+          seront publiés ici dès leur validation avec les mairies.
+        </p>
+        <Button href="/parcours">Voir le parcours</Button>
+      </div>
+      <div class="min-w-0 flex-[1_1_420px]">
+        <Placeholder
+          label="carte du parcours dans la vallée de Munster"
+          tone="dark"
+          class="h-90"
+        />
+      </div>
+    </div>
+  </Section>
+
+  <Section>
+    <SectionHeader
+      eyebrow="Participer"
+      title="Motard ou pas, vous avez votre place dans l’aventure."
+    />
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-5">
+      {
+        ways.map((way) => (
+          <Card>
+            <h3 class="text-h3 font-bold">{way.title}</h3>
+            <p class="text-ink-soft grow">{way.text}</p>
+            <a
+              href={way.href}
+              class="text-brand-text self-start py-2 font-semibold hover:underline"
+            >
+              {way.link} <span aria-hidden="true">→</span>
             </a>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section tone="sand">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <SectionHeader
+        eyebrow="Actualités"
+        title="Les dernières nouvelles du secteur"
+      />
+      <Button href="/actualites" variant="outline">Toutes les actualités</Button>
+    </div>
+    {
+      articles.length > 0 ? (
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
+          {articles.map((article) => (
+            <ArticleCard article={article} />
           ))}
         </div>
       ) : (
-        <p class="text-center text-gray-500 py-12">
-          {strapiOnline ? "Aucune actualité pour le moment." : "⚠️ Impossible de charger les actualités. Vérifiez que le serveur est en ligne."}
+        <p class="text-muted py-8 text-center">
+          {strapiOnline
+            ? 'Aucune actualité pour le moment.'
+            : '⚠️ Impossible de charger les actualités. Vérifiez que le serveur est en ligne.'}
         </p>
-      )}
-      <div class="text-center mt-12">
-        <a href="/actualites" class="inline-block border-2 border-rose-600 text-rose-600 font-bold py-2 px-6 rounded-full hover:bg-rose-600 hover:text-white transition-colors">
-          Toutes les actualités
-        </a>
-      </div>
-    </div>
-  </section>
+      )
+    }
+  </Section>
 
+  <Section>
+    <SectionHeader
+      eyebrow="Ils nous soutiennent"
+      title="Merci à nos partenaires"
+      align="center"
+    >
+      Mairies, commerces et entreprises de la vallée qui rendent l’opération
+      possible.
+    </SectionHeader>
+    <PartnerLogos />
+    <div class="flex justify-center">
+      <Button href="/partenaires" variant="outline">Devenir partenaire</Button>
+    </div>
+  </Section>
 </Layout>

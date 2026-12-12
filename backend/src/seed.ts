@@ -77,7 +77,7 @@ export async function seedDemoData(strapi: any) {
       titre: 'Retour sur l\'édition 2025 : un succès record !',
       slug: 'retour-edition-2025',
       date: '2025-05-02',
-      categorie: 'Actualité',
+      categorie: 'Mission',
       contenu: [
         {
           type: 'paragraph',
@@ -176,7 +176,7 @@ export async function seedDemoData(strapi: any) {
       titre: 'Interview : le témoignage de Marie, bénévole depuis 10 ans',
       slug: 'temoignage-marie-benevole',
       date: '2025-02-20',
-      categorie: 'Presse',
+      categorie: 'Bénévolat',
       contenu: [
         {
           type: 'paragraph',

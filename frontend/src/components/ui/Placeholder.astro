@@ -1,0 +1,37 @@
+---
+interface Props {
+  /** Describes the missing visual, e.g. "carte du parcours". */
+  label: string;
+  /** Text before the label: "[Photo : ...]" by default. */
+  kind?: string;
+  /** light and dark fill a photo area, dashed marks a logo slot. */
+  tone?: 'light' | 'dark' | 'dashed';
+  /** Set the size here, e.g. "h-90". */
+  class?: string;
+}
+
+const {
+  label,
+  kind = 'Photo',
+  tone = 'light',
+  class: className = 'h-45',
+} = Astro.props;
+
+const tones = {
+  light: 'bg-placeholder text-muted rounded-card',
+  dark: 'bg-night text-night-muted rounded-card',
+  dashed: 'border-field text-muted rounded-box border-[1.5px] border-dashed',
+};
+---
+
+<div
+  role="img"
+  aria-label={`Emplacement ${kind.toLowerCase()} : ${label}`}
+  class:list={[
+    'flex w-full items-center justify-center p-5 text-center text-sm font-medium',
+    tones[tone],
+    className,
+  ]}
+>
+  <span>[{kind} : {label}]</span>
+</div>

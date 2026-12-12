@@ -1,35 +1,90 @@
 ---
+import { mainLinks, participateLinks, socialLinks } from '../lib/navigation';
+
 const currentYear = new Date().getFullYear();
+
+const columns = [
+  { title: 'Le site', links: mainLinks },
+  { title: 'Participer', links: participateLinks },
+];
 ---
 
-<footer class="bg-gray-900 text-white py-12">
-  <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
-    <div>
-      <h3 class="text-xl font-bold mb-4 text-rose-500">Une Rose Un Espoir</h3>
-      <p class="text-gray-400">
-        Ensemble contre le cancer.
+<footer class="bg-ink text-white [&_:focus-visible]:outline-white">
+  <div class="wrap flex flex-wrap justify-between gap-10 pt-14 pb-8">
+    <div class="flex max-w-95 flex-[1_1_280px] flex-col gap-3.5">
+      <div class="rounded-box w-max bg-white p-3">
+        <img
+          src="/logo.svg"
+          alt="Une Rose Un Espoir — Centre Alsace"
+          width="693"
+          height="742"
+          class="block h-22 w-auto"
+          loading="lazy"
+        />
+      </div>
+      <p class="text-beige-light text-[15px]">
+        Une Rose Un Espoir — Secteur Centre Alsace. Motards, bénévoles et
+        habitants de la vallée de Munster, unis contre le cancer.
       </p>
     </div>
-    
-    <div>
-      <h4 class="font-bold mb-4">Liens Utiles</h4>
-      <ul class="space-y-2">
-        <li><a href="/mentions-legales" class="text-gray-400 hover:text-white">Mentions légales</a></li>
-        <li><a href="/contact" class="text-gray-400 hover:text-white">Contact</a></li>
-        <li><a href="https://www.ligue-cancer.net/" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white">Ligue contre le cancer</a></li>
-      </ul>
-    </div>
 
-    <div>
-      <h4 class="font-bold mb-4">Suivez-nous</h4>
-      <div class="flex gap-4">
-        <!-- Social Icons placeholder -->
-        <a href="#" class="text-gray-400 hover:text-white">Facebook</a>
-        <a href="#" class="text-gray-400 hover:text-white">Instagram</a>
+    {
+      columns.map((column, index) => (
+        <nav
+          aria-label={column.title}
+          class:list={[
+            'flex flex-col gap-2',
+            index === 0 ? 'flex-[1_1_180px]' : 'flex-[1_1_220px]',
+          ]}
+        >
+          <p class="text-blush-deep text-sm font-bold tracking-widest uppercase">
+            {column.title}
+          </p>
+          {column.links.map((link) => (
+            <a href={link.href} class="py-0.5 text-[15px] hover:underline">
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      ))
+    }
+
+    <div class="flex flex-[1_1_220px] flex-col gap-2">
+      <p class="text-blush-deep text-sm font-bold tracking-widest uppercase">
+        Nous suivre
+      </p>
+      <div class="text-beige-light flex flex-col gap-2 text-[15px]">
+        {
+          socialLinks.map((link) => (
+            <a href={link.href} class="hover:underline">
+              {link.label}
+            </a>
+          ))
+        }
+        <span>#UneRoseUnEspoir #ValleeDeMunster</span>
       </div>
     </div>
   </div>
-  <div class="container mx-auto px-4 mt-8 pt-8 border-t border-gray-800 text-center text-gray-500">
-    <p>&copy; {currentYear} Une Rose Un Espoir. Tous droits réservés.</p>
+
+  <div
+    class="wrap text-night-muted flex flex-wrap justify-between gap-x-6 gap-y-3 text-sm"
+  >
+    <div
+      class="border-night-line flex w-full flex-wrap justify-between gap-x-6 gap-y-3 border-t pt-4.5 pb-6"
+    >
+      <span>
+        © {currentYear} Une Rose Un Espoir — Secteur Centre Alsace · 100&nbsp;% des
+        dons reversés à la Ligue contre le cancer, comité du Haut-Rhin
+      </span>
+      <span>
+        <a href="/mentions-legales" class="text-white hover:underline">
+          Mentions légales
+        </a>
+        ·
+        <a href="/mentions-legales" class="text-white hover:underline">
+          Confidentialité &amp; cookies
+        </a>
+      </span>
+    </div>
   </div>
 </footer>

@@ -18,10 +18,12 @@ Créer un fichier `.env` à la racine du dossier `frontend/` :
 # URL du backend Strapi
 STRAPI_URL=http://localhost:1337
 
-# Contact form (Resend)
+# Formulaires (Resend) — les trois variables sont obligatoires
 # Clé API : https://resend.com/api-keys
 RESEND_API_KEY=re_xxxxxxxxxxxxx
-# Email de réception des messages
+# Expéditeur
+MAIL_FROM="Une Rose Un Espoir <onboarding@resend.dev>"
+# Destinataire des demandes
 CONTACT_EMAIL=votre@email.com
 ```
 

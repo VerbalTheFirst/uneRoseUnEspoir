@@ -20,7 +20,7 @@ Architecture **Headless CMS** découplée :
 1. **Rédaction** : Les admins créent le contenu dans le panneau Strapi (éditions, articles, galeries).
 2. **Requêtes** : Astro interroge l'API REST Strapi — pages statiques (SSG) pour la majorité, SSR pour le détail d'article et l'API contact.
 3. **Rendu** : Le contenu riche (Blocks) est converti en HTML par un renderer côté serveur.
-4. **Distribution** : Pages statiques servies par CDN (Vercel), Strapi hébergé séparément (Render).
+4. **Distribution** : Frontend sur Vercel (pages statiques servies par CDN). Strapi sur un VPS Hostinger, conteneur Docker derrière Traefik (`backend/docker-compose.yml`).
 
 ## Structure du Repository
 
@@ -57,7 +57,9 @@ Architecture **Headless CMS** découplée :
 │   │   │   ├── actualites/[slug].astro # Détail article (SSR)
 │   │   │   ├── galeries.astro          # Galeries + lightbox
 │   │   │   ├── contact.astro           # Formulaire contact
-│   │   │   ├── api/contact.ts          # API endpoint email (SSR)
+│   │   │   ├── api/*.ts                # Endpoints des formulaires (contact, bénévole, partenaire)
+│   │   │   ├── rejoindre.astro         # Formulaire bénévole
+│   │   │   ├── partenaires.astro       # Formulaire partenaire
 │   │   │   └── *.astro                 # Pages statiques
 │   │   └── styles/
 │   │       └── global.css      # Tailwind v4 + typography

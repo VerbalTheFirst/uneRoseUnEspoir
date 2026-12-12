@@ -1,0 +1,148 @@
+---
+// SSR: partner logos come from the CMS
+export const prerender = false;
+
+import Layout from '../layouts/Layout.astro';
+import Card from '../components/ui/Card.astro';
+import Form from '../components/ui/Form.astro';
+import FormField from '../components/ui/FormField.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import PartnerLogos from '../components/ui/PartnerLogos.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { site } from '../data/site';
+import { partnerLevels } from '../lib/form-options';
+
+const reasons = [
+  {
+    title: 'Commerçants & entreprises',
+    text: 'Une visibilité locale forte associée à une cause consensuelle et positive, pour un engagement simple : accueil d’un point de collecte, don, logo sur nos supports.',
+  },
+  {
+    title: 'Mairies',
+    text: 'Un événement encadré et fédérateur, qui valorise la commune et ne demande qu’un soutien logistique limité : autorisation de passage, relais de communication.',
+  },
+  {
+    title: 'Offices de tourisme',
+    text: 'Une visibilité complémentaire auprès des visiteurs de la vallée.',
+  },
+];
+
+const { partnerAmounts } = site;
+const tiers = [
+  {
+    name: 'Ami du secteur',
+    amount: 'Don en nature / petit montant',
+    perks: ['Mention sur le site et les réseaux sociaux'],
+    color: 'bg-white',
+  },
+  {
+    name: 'Partenaire bronze',
+    amount: partnerAmounts.bronze,
+    perks: [
+      'Logo sur les flyers',
+      'Logo sur le site',
+      'Remerciement sur les réseaux',
+    ],
+    color: 'bg-tier-bronze',
+  },
+  {
+    name: 'Partenaire argent',
+    amount: partnerAmounts.silver,
+    perks: [
+      'Tout le niveau bronze',
+      'Logo sur l’affiche locale',
+      'Mention en dossier de presse',
+    ],
+    color: 'bg-tier-silver',
+  },
+  {
+    name: 'Partenaire or',
+    amount: partnerAmounts.gold,
+    perks: [
+      'Tout le niveau argent',
+      'Visibilité jour J (banderole / stand)',
+      'Logo sur le PowerPoint et le dossier A4',
+    ],
+    color: 'bg-brand text-white',
+  },
+];
+---
+
+<Layout title="Partenaires - Une Rose Un Espoir">
+  <PageHero eyebrow="Nos partenaires" title="Ensemble, faisons rouler l’espoir.">
+    Mairies, commerces et entreprises de la vallée de Munster : votre soutien
+    rend l’opération possible. Chaque partenaire est remercié publiquement.
+  </PageHero>
+
+  <Section>
+    <SectionHeader
+      eyebrow="Pourquoi nous soutenir"
+      title="Un engagement simple, une visibilité locale."
+    />
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
+      {
+        reasons.map((reason) => (
+          <Card>
+            <h3 class="text-h3 font-bold">{reason.title}</h3>
+            <p class="text-ink-soft">{reason.text}</p>
+          </Card>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section tone="white">
+    <SectionHeader eyebrow="Nos formules" title="Grille de contreparties" />
+    <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
+      {
+        tiers.map((tier) => (
+          <li
+            class:list={[
+              'border-beige rounded-card flex flex-col gap-3 border p-7',
+              tier.color,
+            ]}
+          >
+            <h3 class="text-2xl leading-tight font-bold">{tier.name}</h3>
+            {tier.amount && (
+              <p class="text-sm font-semibold tracking-wider uppercase">
+                {tier.amount}
+              </p>
+            )}
+            <ul class="flex list-disc flex-col gap-1.5 pl-5">
+              {tier.perks.map((perk) => (
+                <li>{perk}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section>
+    <SectionHeader eyebrow="Ils nous soutiennent" title="Merci à eux" align="center" />
+    <PartnerLogos slots={8} size="large" />
+  </Section>
+
+  <Section tone="sand" id="devenir-partenaire">
+    <div class="mx-auto flex w-full max-w-220 flex-col gap-6">
+      <SectionHeader eyebrow="Devenir partenaire" title="Parlons-en." />
+      <div class="border-beige rounded-panel border bg-white p-5 sm:p-10">
+        <Form action="/api/partenaire" submitLabel="Envoyer ma demande">
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4.5">
+            <FormField label="Entreprise, commerce ou commune" name="organization" autocomplete="organization" required />
+            <FormField label="Nom du contact" name="name" autocomplete="name" required />
+            <FormField label="E-mail" name="email" type="email" autocomplete="email" required />
+            <FormField label="Téléphone" name="phone" type="tel" autocomplete="tel" />
+          </div>
+          <FormField label="Niveau envisagé" name="level" type="select" options={partnerLevels} />
+          <FormField label="Votre projet" name="message" type="textarea" />
+          <Fragment slot="success">
+            <strong>Merci !</strong> Nous revenons vers vous avec le dossier de présentation du secteur.
+          </Fragment>
+        </Form>
+      </div>
+    </div>
+  </Section>
+</Layout>

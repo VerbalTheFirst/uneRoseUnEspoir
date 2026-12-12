@@ -21,7 +21,7 @@ Monorepo avec deux applications :
 | **Base de données** | SQLite (dev) / PostgreSQL (prod) |
 | **Emails** | Resend |
 | **Images** | Cloudinary (optionnel, local en dev) |
-| **Hébergement** | Vercel (front) / Render (back) |
+| **Hébergement** | Vercel (front) / VPS Hostinger derrière Traefik (Strapi, `backend/docker-compose.yml`) |
 
 ## 🚀 Démarrage Rapide
 
@@ -47,7 +47,7 @@ cd ../frontend && npm install
 ```bash
 # Frontend — créer le .env
 cp frontend/.env.example frontend/.env
-# Éditer avec vos clés (STRAPI_URL, RESEND_API_KEY, CONTACT_EMAIL)
+# Éditer avec vos clés (STRAPI_URL, RESEND_API_KEY, MAIL_FROM, CONTACT_EMAIL)
 ```
 
 ### Lancer en développement
@@ -78,6 +78,8 @@ npm run dev
 | Galeries | `/galeries` | Photos et vidéos avec lightbox |
 | Secteurs | `/secteurs` | Zones géographiques couvertes |
 | Contact | `/contact` | Formulaire de contact (envoi email via Resend) |
+| Nous rejoindre | `/rejoindre` | Rôles et formulaire bénévole |
+| Partenaires | `/partenaires` | Contreparties, logos et formulaire partenaire |
 
 ## 📖 Documentation
 
