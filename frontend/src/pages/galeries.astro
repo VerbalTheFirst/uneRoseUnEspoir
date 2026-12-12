@@ -1,6 +1,10 @@
 ---
 export const prerender = false;
 import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Placeholder from '../components/ui/Placeholder.astro';
+import Section from '../components/ui/Section.astro';
+import { site } from '../data/site';
 import fetchApi from '../lib/strapi';
 import { getImageUrl } from '../lib/helpers';
 
@@ -55,80 +59,137 @@ function getYoutubeId(url: string): string {
   const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&?/]+)/);
   return match ? match[1] : '';
 }
+
+// Only galleries with something to show, most recent edition first
+const filled = galeries
+  .map((galerie) => ({
+    titre: galerie.titre,
+    year: galerie.edition?.annee ?? '',
+    images: getGalerieImages(galerie),
+    videoIds: getYoutubeUrls(galerie).map(getYoutubeId).filter(Boolean),
+  }))
+  .filter((galerie) => galerie.images.length > 0 || galerie.videoIds.length > 0);
+
+const years = [...new Set(filled.map((galerie) => galerie.year))].sort((a, b) =>
+  b.localeCompare(a),
+);
+const groups = years.map((year) => ({
+  id: year ? `edition-${year}` : 'autres',
+  label: year ? `Édition ${year}` : 'Autres photos',
+  galeries: filled.filter((galerie) => galerie.year === year),
+}));
+
+const upcomingPhotos = [
+  'départ du cortège',
+  'une rose offerte',
+  'bénévoles au point de collecte',
+  'traversée d’un village',
+  'équipe du secteur',
+  'remise de chèque à la Ligue',
+  'partenaires',
+  'motards et passagers',
+  'vidéo teaser',
+];
+
+const chip = 'inline-flex min-h-11 items-center rounded-full px-4.5 text-[15px] font-semibold';
+const thumbGrid =
+  'grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4';
+const thumb =
+  'lightbox-thumb rounded-card group relative aspect-4/3 cursor-pointer overflow-hidden';
 ---
 
-<Layout title="Galeries - Une Rose Un Espoir">
-  <div class="container mx-auto px-4 py-12">
-    <h1 class="text-4xl font-bold font-heading mb-4 text-brand">Galeries Photos</h1>
-    <p class="text-gray-500 mb-12">Revivez les moments forts de nos éditions en images et en vidéo.</p>
+<Layout title="Galerie - Une Rose Un Espoir">
+  <PageHero eyebrow="Galerie" title="Les visages de l’aventure.">
+    Cortège, bénévoles, partenaires, remise de chèque : les photos et vidéos de
+    chaque édition, classées par année.
+  </PageHero>
 
-    {galeries.length > 0 ? (
-      galeries.map((galerie: any) => {
-        const images = getGalerieImages(galerie);
-        const videos = getYoutubeUrls(galerie);
-        return (
-          <section class="mb-16">
-            <h2 class="text-2xl font-bold font-heading mb-6 text-gray-800 border-b pb-3">
-              {galerie.titre}
-            </h2>
-            {images.length > 0 || videos.length > 0 ? (
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                {images.map((img, i) => (
-                  <button
-                    class="lightbox-thumb aspect-square overflow-hidden rounded-lg cursor-pointer border-0 p-0 bg-transparent group"
-                    data-src={img.src}
-                    data-alt={img.alt}
-                    data-index={i}
-                    data-total={images.length}
-                    data-type="image"
-                  >
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                      loading="lazy"
-                    />
-                  </button>
-                ))}
-                {videos.map((url) => {
-                  const ytId = getYoutubeId(url);
-                  return (
-                    <button
-                      class="lightbox-thumb aspect-square overflow-hidden rounded-lg cursor-pointer border-0 p-0 bg-gray-900 relative group"
-                      data-src={`https://www.youtube.com/embed/${ytId}`}
-                      data-type="video"
-                    >
-                      <img
-                        src={`https://img.youtube.com/vi/${ytId}/mqdefault.jpg`}
-                        alt="Vidéo YouTube"
-                        class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-                        loading="lazy"
-                      />
-                      <div class="absolute inset-0 flex items-center justify-center">
-                        <span class="text-white text-5xl drop-shadow-lg">▶</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p class="text-gray-400 py-8 text-center">Aucun média dans cette galerie.</p>
-            )}
-          </section>
-        );
-      })
-    ) : (
-      <div class="text-center py-16">
-        <span class="text-6xl block mb-4">📷</span>
-        <p class="text-gray-500">
-          {strapiOnline ? "Aucune galerie publiée pour le moment." : "⚠️ Impossible de charger les galeries. Vérifiez que le serveur est en ligne."}
-        </p>
-      </div>
-    )}
-  </div>
+  <Section>
+    {
+      groups.length > 0 ? (
+        <Fragment>
+          {groups.length > 1 && (
+            <nav aria-label="Choisir une édition" class="flex flex-wrap gap-2.5">
+              {groups.map((group) => (
+                <a href={`#${group.id}`} class:list={[chip, 'border-ink hover:bg-blush border-[1.5px]']}>
+                  {group.label}
+                </a>
+              ))}
+            </nav>
+          )}
+          {groups.map((group) => (
+            <div id={group.id} class="flex flex-col gap-9">
+              <h2 class="text-h2 font-bold">{group.label}</h2>
+              {group.galeries.map((galerie) => (
+                <section class="flex flex-col gap-4">
+                  <h3 class="text-h3 font-bold">{galerie.titre}</h3>
+                  <div class={thumbGrid}>
+                    {galerie.images.map((image, i) => (
+                      <button
+                        type="button"
+                        class={thumb}
+                        data-src={image.src}
+                        data-alt={image.alt}
+                        data-index={i}
+                        data-type="image"
+                        aria-label={`Agrandir la photo ${i + 1} : ${galerie.titre}`}
+                      >
+                        <img
+                          src={image.src}
+                          alt=""
+                          class="size-full object-cover transition-transform duration-200 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                      </button>
+                    ))}
+                    {galerie.videoIds.map((videoId, i) => (
+                      <button
+                        type="button"
+                        class:list={[thumb, 'bg-ink']}
+                        data-src={`https://www.youtube.com/embed/${videoId}`}
+                        data-type="video"
+                        aria-label={`Lire la vidéo ${i + 1} : ${galerie.titre}`}
+                      >
+                        <img
+                          src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
+                          alt=""
+                          class="size-full object-cover opacity-80 transition-opacity group-hover:opacity-100"
+                          loading="lazy"
+                        />
+                        <span aria-hidden="true" class="absolute inset-0 flex items-center justify-center text-5xl text-white drop-shadow-lg">
+                          ▶
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          ))}
+        </Fragment>
+      ) : (
+        <Fragment>
+          <div class="flex flex-wrap gap-2.5">
+            <span class:list={[chip, 'bg-ink text-white']}>Édition {site.edition.year}</span>
+            <span class:list={[chip, 'border-ink border-[1.5px]']}>Préparation</span>
+          </div>
+          <p class="text-body bg-blush rounded-card px-6 py-5.5">
+            {strapiOnline
+              ? `Les premières photos arriveront après la première édition, le ${site.edition.when}. En attendant, suivez les coulisses sur nos réseaux sociaux.`
+              : '⚠️ Impossible de charger les galeries. Vérifiez que le serveur est en ligne.'}
+          </p>
+          <div class={thumbGrid}>
+            {upcomingPhotos.map((label) => (
+              <Placeholder label={label} class="aspect-4/3" />
+            ))}
+          </div>
+        </Fragment>
+      )
+    }
+  </Section>
 
   <!-- Lightbox modal -->
-  <div id="lightbox-modal" class="fixed inset-0 bg-black/90 z-50 items-center justify-center p-4 hidden">
+  <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="Visionneuse" class="fixed inset-0 bg-black/90 z-50 items-center justify-center p-4 hidden [&_:focus-visible]:outline-white">
     <button id="lightbox-close" class="absolute top-4 right-4 text-white text-3xl hover:text-gray-300 z-50 bg-transparent border-0 cursor-pointer" aria-label="Fermer">✕</button>
 
     <!-- Image view -->
@@ -161,10 +222,14 @@ function getYoutubeId(url: string): string {
   let currentIndex = 0;
   let currentImages: { src: string; alt: string }[] = [];
 
+  let opener: HTMLElement | null = null;
+
   function openModal() {
+    opener = document.activeElement as HTMLElement | null;
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
+    closeBtn.focus();
   }
 
   function closeModal() {
@@ -174,6 +239,7 @@ function getYoutubeId(url: string): string {
     videoView.classList.add('hidden');
     iframe.src = '';
     document.body.style.overflow = '';
+    opener?.focus();
   }
 
   function showImage(index: number) {
