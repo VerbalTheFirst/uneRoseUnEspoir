@@ -1,107 +1,251 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Placeholder from '../components/ui/Placeholder.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { site } from '../data/site';
+import { contactSubjects } from '../lib/contact';
+
+const { contact, social, nationalFigures: figures } = site;
+
+const socials = [
+  { label: 'Facebook', href: social.facebook },
+  { label: 'Instagram', href: social.instagram },
+].filter((link) => link.href);
+
+const pressFiles = site.pressFiles.filter((file) => file.url);
+
+const faq = [
+  {
+    question: 'Où va vraiment l’argent collecté ?',
+    answer:
+      '100 % des dons sont reversés à la Ligue contre le cancer, en l’occurrence au comité départemental du Haut-Rhin, qui finance prévention, dépistage, recherche et accompagnement des malades. Le secteur ne prélève aucune commission sur les dons.',
+  },
+  {
+    question: 'Pourquoi une rose ?',
+    answer: `C’est le symbole fondateur de l’opération depuis ${figures.founded} : un geste simple et chaleureux, offert en remerciement d’un don, qui a fait le succès et la reconnaissance de l’association dans toute la France.`,
+  },
+  {
+    question: 'Le don est-il déductible des impôts ?',
+    answer:
+      'Nous vérifions ce point avec le comité national et la Ligue contre le cancer. L’information sera publiée ici dès confirmation écrite.',
+  },
+  {
+    question: 'Pourquoi un nouveau secteur, ici ?',
+    answer:
+      'Parce que la vallée de Munster n’était pas encore couverte par l’opération, et qu’une équipe de bénévoles motivés a souhaité y porter ce mouvement national fort de plusieurs dizaines de secteurs en France.',
+  },
+  {
+    question: 'Quelle garantie que l’argent sera bien utilisé ?',
+    answer:
+      'Le secteur s’inscrit dans le cadre national de l’association et reverse directement les fonds à la Ligue contre le cancer, association reconnue d’utilité publique — c’est elle qui gère l’usage des fonds.',
+  },
+  {
+    question: 'Est-ce sécurisé pour les motards et les habitants ?',
+    answer:
+      'Le cortège suit un itinéraire préparé en amont avec les mairies concernées, avec un brief sécurité et des consignes de convoi avant le départ.',
+  },
+  {
+    question: 'Comment aider sans moto ?',
+    answer:
+      'En devenant bénévole (accueil, logistique, communication), en devenant partenaire, ou tout simplement en venant faire un don le jour de la collecte.',
+  },
+];
+
+const label = 'mb-1.5 block text-sm font-semibold';
+const field =
+  'border-field-strong rounded-field min-h-12 w-full border-[1.5px] bg-white px-3.5 py-2.5 text-base';
 ---
 
 <Layout title="Contact - Une Rose Un Espoir" showCta={false}>
-  <div class="container mx-auto px-4 py-12 max-w-2xl">
-    <h1 class="text-4xl font-bold font-heading mb-4 text-brand">Contactez-nous</h1>
-    <p class="text-gray-500 mb-8">
-      Une question, une proposition de partenariat ou simplement envie de nous rejoindre ?
-      Remplissez le formulaire ci-dessous et nous vous répondrons rapidement.
-    </p>
+  <PageHero eyebrow="Contact" title="Écrivez-nous.">
+    Une question, une proposition, une demande presse ? L’équipe du secteur
+    Centre Alsace vous répond.
+  </PageHero>
 
-    <!-- Success message (hidden by default) -->
-    <div id="contact-success" class="bg-green-50 border border-green-200 rounded-lg p-8 text-center hidden">
-      <span class="text-4xl block mb-4">✅</span>
-      <h2 class="text-xl font-bold text-green-800 mb-2">Message envoyé !</h2>
-      <p class="text-green-700">
-        Merci pour votre message. Nous vous répondrons dans les plus brefs délais.
-      </p>
-      <button
-        id="contact-reset"
-        class="mt-6 text-brand hover:underline font-medium cursor-pointer"
-      >
-        Envoyer un autre message
-      </button>
+  <Section>
+    <div class="flex flex-wrap items-start gap-10">
+      <div class="border-beige rounded-panel min-w-0 flex-[1_1_480px] border bg-white p-5 sm:p-10">
+        <form
+          id="contact-form"
+          method="post"
+          action="/api/contact"
+          class="flex flex-col gap-4.5"
+        >
+          <div class="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-4.5">
+            <div>
+              <label for="name" class={label}>Nom *</label>
+              <input id="name" name="name" type="text" autocomplete="family-name" maxlength="200" required class={field} />
+            </div>
+            <div>
+              <label for="first-name" class={label}>Prénom *</label>
+              <input id="first-name" name="firstName" type="text" autocomplete="given-name" maxlength="200" required class={field} />
+            </div>
+            <div>
+              <label for="email" class={label}>E-mail *</label>
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required class={field} />
+            </div>
+            <div>
+              <label for="phone" class={label}>Numéro de téléphone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="200" placeholder="06 12 34 56 78" class={field} />
+            </div>
+          </div>
+          <div>
+            <label for="subject" class={label}>Objet</label>
+            <select id="subject" name="subject" class={field}>
+              {contactSubjects.map((subject) => <option>{subject}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="message" class={label}>Message *</label>
+            <textarea id="message" name="message" rows="5" maxlength="5000" required class:list={[field, 'min-h-35 resize-y']}></textarea>
+          </div>
+          <label for="consent" class="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] font-medium">
+            <input id="consent" name="consent" type="checkbox" required class="accent-brand size-5 flex-none" />
+            <span>
+              J’accepte que mes données soient utilisées pour être recontacté·e
+              par le secteur (voir
+              <a href="/mentions-legales" class="text-brand-text underline">confidentialité</a>).
+            </span>
+          </label>
+          <div>
+            <Button type="submit" id="contact-submit">Envoyer</Button>
+          </div>
+          <div id="contact-error" role="alert" class="rounded-box border-brand bg-blush border-[1.5px] px-5 py-4" hidden></div>
+          <div id="contact-success" role="status" class="rounded-box border-blue bg-blue-tint border-[1.5px] px-5 py-4" hidden>
+            <strong>Merci !</strong> Votre message est bien parti. Nous vous répondons au plus vite.
+          </div>
+        </form>
+      </div>
+
+      <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+        <Card>
+          <h2 class="text-h3 font-bold">Coordonnées</h2>
+          <address class="flex flex-col not-italic">
+            <span>Une Rose Un Espoir — Secteur Centre Alsace</span>
+            {contact.postalAddress && <span>{contact.postalAddress}</span>}
+            {
+              contact.email && (
+                <a href={`mailto:${contact.email}`} class="text-brand-text underline">
+                  {contact.email}
+                </a>
+              )
+            }
+            {
+              contact.phone && (
+                <a href={`tel:${contact.phone.replace(/\s/g, '')}`} class="text-brand-text underline">
+                  {contact.phone}
+                </a>
+              )
+            }
+          </address>
+        </Card>
+        {
+          socials.length > 0 && (
+            <Card>
+              <h2 class="text-h3 font-bold">Réseaux sociaux</h2>
+              <ul>
+                {socials.map((link) => (
+                  <li>
+                    <a href={link.href} class="text-brand-text underline">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )
+        }
+        <Placeholder label="carte : vallée de Munster" class="h-55" />
+      </div>
     </div>
+  </Section>
 
-    <!-- Contact form -->
-    <form id="contact-form" class="space-y-6">
-      <div>
-        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
-          Nom <span class="text-brand">*</span>
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          class="block w-full rounded-lg border border-gray-300 px-4 py-3 shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-colors"
-          placeholder="Votre nom"
-        />
+  <Section tone="white">
+    <SectionHeader
+      eyebrow="Questions fréquentes"
+      title="Vos questions, nos réponses"
+    />
+    <div class="border-beige border-t">
+      {
+        faq.map((item, index) => (
+          <details class="group border-beige border-b" open={index === 0}>
+            <summary class="font-heading flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[19px] font-bold [&::-webkit-details-marker]:hidden">
+              {item.question}
+              <span
+                aria-hidden="true"
+                class="text-brand flex-none font-sans text-[28px] font-normal transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <p class="text-body text-ink-soft max-w-205 pb-5">{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section id="presse">
+    <div class="bg-ink flex flex-wrap items-center gap-10 rounded-3xl p-6 text-white sm:p-14 [&_:focus-visible]:outline-white">
+      <div class="min-w-0 flex-[1_1_400px]">
+        <SectionHeader
+          eyebrow="Espace presse"
+          title="Un nouveau secteur dans la vallée de Munster"
+          onDark
+        >
+          Un mouvement national né en {figures.founded}, un ancrage fort sur la
+          vallée de Munster : un « premier rendez-vous » à couvrir dès son
+          lancement.
+        </SectionHeader>
       </div>
-
-      <div>
-        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
-          Email <span class="text-brand">*</span>
-        </label>
-        <input
-          type="email"
-          id="email"
-          name="email"
-          required
-          class="block w-full rounded-lg border border-gray-300 px-4 py-3 shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-colors"
-          placeholder="votre@email.com"
-        />
-      </div>
-
-      <div>
-        <label for="message" class="block text-sm font-medium text-gray-700 mb-1">
-          Message <span class="text-brand">*</span>
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          rows="5"
-          required
-          class="block w-full rounded-lg border border-gray-300 px-4 py-3 shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/20 outline-none transition-colors resize-y"
-          placeholder="Votre message..."
-        ></textarea>
-      </div>
-
-      <!-- Error message -->
-      <div id="contact-error" class="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 text-sm hidden">
-      </div>
-
-      <button
-        type="submit"
-        id="contact-submit"
-        class="bg-brand text-white font-bold py-3 px-8 rounded-lg hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-wait flex items-center gap-2 cursor-pointer"
-      >
-        Envoyer le message
-      </button>
-    </form>
-  </div>
+      {
+        pressFiles.length > 0 && (
+          <ul class="flex min-w-0 flex-[1_1_320px] flex-col gap-3">
+            {pressFiles.map((file) => (
+              <li>
+                <a
+                  href={file.url}
+                  download
+                  class="bg-night rounded-box flex min-h-14 items-center justify-between gap-3 px-5 font-semibold"
+                >
+                  {file.label} ({file.format})
+                  <span class="text-blush-deep">Télécharger</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </Section>
 </Layout>
 
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement;
-  const successDiv = document.getElementById('contact-success')!;
-  const errorDiv = document.getElementById('contact-error')!;
-  const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement;
-  const resetBtn = document.getElementById('contact-reset')!;
+  const successBox = document.getElementById('contact-success')!;
+  const errorBox = document.getElementById('contact-error')!;
+  const submit = document.getElementById('contact-submit') as HTMLButtonElement;
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    errorDiv.classList.add('hidden');
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span> Envoi en cours...';
+  function showError(text: string) {
+    errorBox.textContent = text;
+    errorBox.hidden = false;
+  }
 
-    const formData = new FormData(form);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    successBox.hidden = true;
+    errorBox.hidden = true;
+    submit.disabled = true;
+    submit.textContent = 'Envoi en cours…';
+
+    const values = new FormData(form);
     const body = {
-      name: formData.get('name'),
-      email: formData.get('email'),
-      message: formData.get('message'),
+      ...Object.fromEntries(values),
+      consent: values.has('consent'),
     };
 
     try {
@@ -112,25 +256,17 @@ import Layout from '../layouts/Layout.astro';
       });
 
       if (res.ok) {
-        form.classList.add('hidden');
-        successDiv.classList.remove('hidden');
         form.reset();
+        successBox.hidden = false;
       } else {
         const data = await res.json();
-        errorDiv.textContent = '⚠️ ' + (data.error || 'Une erreur est survenue.');
-        errorDiv.classList.remove('hidden');
+        showError(data.error || 'Une erreur est survenue.');
       }
     } catch {
-      errorDiv.textContent = '⚠️ Impossible de contacter le serveur.';
-      errorDiv.classList.remove('hidden');
+      showError('Impossible de contacter le serveur.');
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Envoyer le message';
+      submit.disabled = false;
+      submit.textContent = 'Envoyer';
     }
-  });
-
-  resetBtn.addEventListener('click', () => {
-    successDiv.classList.add('hidden');
-    form.classList.remove('hidden');
   });
 </script>

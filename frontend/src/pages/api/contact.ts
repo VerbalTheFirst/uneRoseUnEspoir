@@ -3,27 +3,59 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { Resend } from 'resend';
+import { contactSubjects } from '../../lib/contact';
+
+const json = (body: object, status: number) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 export const POST: APIRoute = async ({ request }) => {
   try {
     const data = await request.json();
-    const { name, email, message } = data;
+    const read = (key: string, maxLength = 200) =>
+      typeof data?.[key] === 'string'
+        ? data[key].trim().slice(0, maxLength)
+        : '';
+
+    const name = read('name');
+    const firstName = read('firstName');
+    const email = read('email');
+    const phone = read('phone');
+    const message = read('message', 5000);
+    const subject = contactSubjects.includes(read('subject'))
+      ? read('subject')
+      : contactSubjects[0];
 
     // Validation
-    if (!name || !email || !message) {
-      return new Response(
-        JSON.stringify({ error: 'Tous les champs sont requis.' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
+    if (!name || !firstName || !email || !message) {
+      return json({ error: 'Merci de remplir les champs obligatoires.' }, 400);
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return json({ error: 'L’adresse e-mail n’est pas valide.' }, 400);
+    }
+    if (data.consent !== true) {
+      return json(
+        { error: 'Merci d’accepter l’utilisation de vos données.' },
+        400,
       );
     }
 
-    // Log server-side (always useful for demo)
-    console.log('──────────────────────────────────────');
-    console.log('📩 Nouveau message de contact reçu :');
-    console.log(`   Nom    : ${name}`);
-    console.log(`   Email  : ${email}`);
-    console.log(`   Message: ${message}`);
-    console.log('──────────────────────────────────────');
+    const fields = [
+      ['Objet', subject],
+      ['Nom', name],
+      ['Prénom', firstName],
+      ['E-mail', email],
+      ['Téléphone', phone || '—'],
+    ];
 
     // Send email via Resend
     const resendApiKey = import.meta.env.RESEND_API_KEY;
@@ -35,37 +67,34 @@ export const POST: APIRoute = async ({ request }) => {
         from: 'Une Rose Un Espoir <onboarding@resend.dev>',
         to: [contactTo],
         replyTo: email,
-        subject: `[Contact] Message de ${name}`,
+        subject: `[Contact · ${subject}] Message de ${firstName} ${name}`,
         html: `
           <h2>Nouveau message depuis le site</h2>
-          <p><strong>Nom :</strong> ${name}</p>
-          <p><strong>Email :</strong> ${email}</p>
+          ${fields
+            .map(
+              ([label, value]) =>
+                `<p><strong>${label} :</strong> ${escapeHtml(value)}</p>`,
+            )
+            .join('')}
           <p><strong>Message :</strong></p>
-          <p>${message.replace(/\n/g, '<br/>')}</p>
+          <p>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>
         `,
       });
 
       if (result.error) {
         console.error('❌ Resend error:', JSON.stringify(result.error));
-        return new Response(
-          JSON.stringify({ error: `Erreur email: ${result.error.message}` }),
-          { status: 502, headers: { 'Content-Type': 'application/json' } }
-        );
+        return json({ error: `Erreur email: ${result.error.message}` }, 502);
       }
       console.log('✅ Email envoyé via Resend, id:', result.data?.id);
     } else {
-      console.log('⚠️ RESEND_API_KEY non configurée — email non envoyé (simulation)');
+      // Simulation: log the message, since no email will carry it
+      console.log('⚠️ RESEND_API_KEY non configurée — email non envoyé');
+      console.log(Object.fromEntries(fields), message);
     }
 
-    return new Response(
-      JSON.stringify({ success: true }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
+    return json({ success: true }, 200);
   } catch (error) {
     console.error('❌ Erreur envoi contact :', error);
-    return new Response(
-      JSON.stringify({ error: 'Erreur serveur. Réessayez plus tard.' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    return json({ error: 'Erreur serveur. Réessayez plus tard.' }, 500);
   }
 };

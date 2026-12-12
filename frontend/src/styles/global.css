@@ -29,6 +29,8 @@
   --color-beige-light: #e8e2df;
   --color-placeholder: #e9dfdb;
   --color-field: #cfc5c1;
+  /* Input borders: darker than the mockup to reach 3:1 on white */
+  --color-field-strong: #8a8482;
 
   /* Dark surfaces */
   --color-night: #2a282b;
