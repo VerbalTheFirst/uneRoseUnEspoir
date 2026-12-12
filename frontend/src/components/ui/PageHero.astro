@@ -1,0 +1,16 @@
+---
+import SectionHeader from './SectionHeader.astro';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+}
+
+const { eyebrow, title } = Astro.props;
+---
+
+<section class="bg-blush">
+  <div class="wrap pt-18 pb-16">
+    <SectionHeader as="h1" eyebrow={eyebrow} title={title} />
+  </div>
+</section>
