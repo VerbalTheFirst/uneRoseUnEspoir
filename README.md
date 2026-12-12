@@ -21,7 +21,7 @@ Monorepo avec deux applications :
 | **Base de données** | SQLite (dev) / PostgreSQL (prod) |
 | **Emails** | Resend |
 | **Images** | Cloudinary (optionnel, local en dev) |
-| **Hébergement** | Vercel (front) / Render (back) |
+| **Hébergement** | Vercel (front) / VPS Hostinger derrière Traefik (Strapi, `backend/docker-compose.yml`) |
 
 ## 🚀 Démarrage Rapide
 

@@ -34,7 +34,7 @@ Le site présente l'association, ses actions annuelles (collecte de fonds à mot
 
 **Hébergement (vérifié le 2026-12-12)** :
 - Frontend sur **Vercel** (adapter `@astrojs/vercel`, pas de Dockerfile côté frontend).
-- Strapi sur **VPS** derrière Traefik (sous-domaine `api.`). L'ancien service Render répond 503.
+- Strapi sur **VPS Hostinger** derrière Traefik (sous-domaine `api.`). L'ancien service Render répond 503.
 - Le domaine custom ne sert pas encore le site (DNS et certificats à corriger).
 
 **Note DB** : PostgreSQL **Neon** (migration depuis Render terminée). Branche `dev` dans `backend/.env` en local, branche `main` en prod (credentials dans l'environnement du backend).
@@ -80,16 +80,16 @@ uneRoseUnEspoir/
 
 | Route | Rendu | Menu | État |
 |-------|-------|------|------|
-| `/` | SSR | logo | Ancien contenu (héros, édition, 3 articles), à refondre |
-| `/secteurs` | SSG | Notre secteur | Placeholder à refondre |
-| `/action` | SSG | L'opération | Placeholder à refondre |
-| `/parcours` | SSG | Le parcours | Vide |
+| `/` | SSR | logo | Refondu |
+| `/secteurs` | SSG | Notre secteur | Refondu |
+| `/action` | SSG | L'opération | Refondu |
+| `/parcours` | SSG | Le parcours | Refondu |
 | `/actualites` + `/[slug]` | SSR | Actualités | Fonctionnel, style à refondre |
-| `/rejoindre` | SSG | Nous rejoindre | Vide |
-| `/partenaires` | SSG | Partenaires | Vide |
+| `/rejoindre` | SSG | Nous rejoindre | Titre seul |
+| `/partenaires` | SSG | Partenaires | Titre seul |
 | `/galeries` | SSR | Galerie | Fonctionnel, style à refondre |
-| `/contact` | SSG + `/api/contact` (Resend) | Contact | Fonctionnel, style à refondre |
-| `/mentions-legales` | SSG | footer | Vide |
+| `/contact` | SSG + `/api/contact` (Resend) | Contact | Refondu |
+| `/mentions-legales` | SSG | footer | Refondu |
 
 Redirections 301 (`astro.config.mjs`) : `/association` et `/secteur` → `/secteurs`, `/operation` → `/action`, `/galerie` → `/galeries`.
 
@@ -104,7 +104,8 @@ Source : `docs/design/` (maquette statique, blocs `data-page="site-*"`). Tokens 
 - **Mise en page** : `wrap` (1200px + 24px de marge), `py-section` (80px), point de bascule `nav:` (1200px, menu burger en dessous).
 - **Rayons** : `rounded-field` (8), `rounded-box` (12), `rounded-card` (16), `rounded-panel` (20), `rounded-full` (boutons).
 - **Ombres** : aucune, la maquette est à plat (bordures `beige`).
-- **Composants** (`components/ui/`) : `Button` (`solid` | `outline` | `light`, `onDark`), `SectionHeader` (sur-titre + titre), `PageHero` (bandeau de titre), `Card`, `StatItem`, `Placeholder` (visuels « [Photo : …] »).
+- **Composants** (`components/ui/`) : `Button` (`solid` | `outline` | `light`, `onDark`), `SectionHeader` (sur-titre + titre), `PageHero` (bandeau de titre), `Section`, `Card`, `ArticleCard`, `StatItem`, `Placeholder` (visuels « [Photo : …] »).
+- **Contenus** : les infos récurrentes ou inconnues sont dans `frontend/src/data/site.ts`. Une valeur vide masque l'élément : jamais de « [à compléter] » visible, sauf les visuels en `Placeholder`.
 - **Layout** : bande CTA rouge en fin de page, désactivée avec `showCta={false}` (contact, mentions légales).
 
 ---
