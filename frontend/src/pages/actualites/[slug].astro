@@ -4,7 +4,7 @@ export const prerender = false;
 
 import Layout from '../../layouts/Layout.astro';
 import fetchApi from '../../lib/strapi';
-import { getImageUrl, formatDate } from '../../lib/helpers';
+import { getImageUrl, articleMeta, excerpt } from '../../lib/helpers';
 import { renderBlocks } from '../../lib/blocks-renderer';
 
 const { slug } = Astro.params;
@@ -16,7 +16,7 @@ try {
     endpoint: 'articles',
     query: {
       'filters[slug][$eq]': slug!,
-      'populate': '*',
+      populate: '*',
     },
     wrappedByKey: 'data',
   });
@@ -36,38 +36,44 @@ const imageUrl = getImageUrl(article.image);
 const contentHtml = renderBlocks(article.contenu);
 ---
 
-<Layout title={`${article.titre} - Une Rose Un Espoir`}>
+<Layout
+  title={`${article.titre} - Une Rose Un Espoir`}
+  description={excerpt(article.contenu) || undefined}
+>
   <article>
-    <!-- Back link -->
-    <div class="container mx-auto px-4 pt-8">
-      <a href="/actualites" class="text-brand hover:underline inline-block">&larr; Retour aux actualités</a>
-    </div>
+    <header class="bg-blush">
+      <div class="wrap pt-12 pb-16">
+        <div class="mx-auto flex max-w-205 flex-col items-start gap-4">
+          <a
+            href="/actualites"
+            class="text-brand-text py-2 text-[15px] font-semibold hover:underline"
+          >
+            <span aria-hidden="true">←</span> Toutes les actualités
+          </a>
+          <p class="text-blue text-eyebrow font-bold uppercase">
+            {articleMeta(article)}
+          </p>
+          <h1 class="text-h1 font-bold">{article.titre}</h1>
+        </div>
+      </div>
+    </header>
 
-    <!-- Banner image -->
-    {imageUrl && (
-      <div class="w-full h-64 md:h-96 mt-6 overflow-hidden">
-        <img
-          src={imageUrl}
-          alt={article.titre}
-          class="w-full h-full object-cover"
+    <div class="wrap py-section">
+      <div class="mx-auto flex max-w-205 flex-col gap-9">
+        {
+          imageUrl && (
+            <img
+              src={imageUrl}
+              alt={article.image?.alternativeText || ''}
+              class="rounded-card max-h-120 w-full object-cover"
+            />
+          )
+        }
+        <div
+          class="prose prose-lg prose-headings:font-heading prose-headings:text-ink prose-a:text-brand-text text-ink max-w-none"
+          set:html={contentHtml || '<p>Pas de contenu pour cet article.</p>'}
         />
       </div>
-    )}
-
-    <div class="container mx-auto px-4 py-8 max-w-3xl">
-      <!-- Category + Date -->
-      <div class="mb-4">
-        <span class="text-xs font-bold text-brand uppercase tracking-wider">{article.categorie ?? 'Actualité'}</span>
-        {article.date && (
-          <span class="text-sm text-gray-400 ml-4">{formatDate(article.date)}</span>
-        )}
-      </div>
-
-      <!-- Title -->
-      <h1 class="text-4xl font-bold font-heading mb-8">{article.titre}</h1>
-
-      <!-- Content (Rich Blocks renderer) -->
-      <div class="prose prose-lg max-w-none" set:html={contentHtml || '<p class="text-gray-500">Pas de contenu pour cet article.</p>'} />
     </div>
   </article>
 </Layout>

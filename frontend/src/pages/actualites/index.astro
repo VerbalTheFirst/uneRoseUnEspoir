@@ -1,59 +1,96 @@
 ---
 export const prerender = false;
-import Layout from '../../layouts/Layout.astro';
-import fetchApi from '../../lib/strapi';
-import { getImageUrl, formatDate } from '../../lib/helpers';
 
-// Fetch all published articles
+import Layout from '../../layouts/Layout.astro';
+import ArticleCard from '../../components/ui/ArticleCard.astro';
+import PageHero from '../../components/ui/PageHero.astro';
+import Section from '../../components/ui/Section.astro';
+import { articleCategories } from '../../lib/categories';
+import fetchApi from '../../lib/strapi';
+
+// Filtering is done on the server: the filters are plain links, no JavaScript
+const requested = Astro.url.searchParams.get('categorie');
+const active = articleCategories.find((category) => category === requested);
+
 let articles: any[] = [];
 let strapiOnline = true;
 try {
-  const all = await fetchApi<any[]>({
-    endpoint: 'articles',
-    query: {
-      'sort': 'date:desc',
-      'populate': '*',
-    },
-    wrappedByKey: 'data',
-  }) ?? [];
+  const all =
+    (await fetchApi<any[]>({
+      endpoint: 'articles',
+      query: {
+        sort: 'date:desc',
+        'pagination[pageSize]': '100',
+        populate: '*',
+      },
+      wrappedByKey: 'data',
+    })) ?? [];
   // Only show articles that have a slug — articles without slug cause broken links
-  articles = all.filter((a: any) => a.slug);
+  articles = all.filter((article: any) => article.slug);
 } catch (e) {
   strapiOnline = false;
+}
+
+const shown = active
+  ? articles.filter((article) => article.categorie === active)
+  : articles;
+
+const filters = [
+  { label: 'Tout', href: '/actualites', current: !active },
+  ...articleCategories.map((category) => ({
+    label: category,
+    href: `/actualites?categorie=${encodeURIComponent(category)}`,
+    current: category === active,
+  })),
+];
+
+let emptyMessage = 'Aucune actualité publiée pour le moment.';
+if (!strapiOnline) {
+  emptyMessage =
+    '⚠️ Impossible de charger les actualités. Vérifiez que le serveur est en ligne.';
+} else if (active) {
+  emptyMessage = `Aucune actualité dans la catégorie « ${active} » pour le moment.`;
 }
 ---
 
 <Layout title="Actualités - Une Rose Un Espoir">
-  <div class="container mx-auto px-4 py-12">
-    <h1 class="text-4xl font-bold font-heading mb-8 text-brand">Actualités</h1>
+  <PageHero eyebrow="Actualités" title="Les nouvelles du secteur.">
+    Coulisses, rendez-vous, bénévoles, partenaires et bilans : suivez la
+    préparation de la première édition dans la vallée de Munster.
+  </PageHero>
 
-    {articles.length > 0 ? (
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {articles.map((article: any) => (
-          <a href={`/actualites/${article.slug}`} class="group">
-            <article class="bg-white rounded-lg shadow-sm overflow-hidden group-hover:shadow-md transition-shadow h-full flex flex-col">
-              {getImageUrl(article.image) ? (
-                <img src={getImageUrl(article.image)!} alt={article.titre} class="h-48 w-full object-cover" />
-              ) : (
-                <div class="h-48 bg-gray-100 flex items-center justify-center text-gray-300">
-                  <span class="text-4xl">📰</span>
-                </div>
-              )}
-              <div class="p-6 flex flex-col flex-grow">
-                <span class="text-xs font-bold text-brand uppercase tracking-wider">{article.categorie ?? 'Actualité'}</span>
-                <h3 class="text-lg font-bold mt-2 mb-2 font-heading group-hover:text-brand transition-colors">{article.titre}</h3>
-                {article.date && (
-                  <p class="text-sm text-gray-400 mt-auto">{formatDate(article.date)}</p>
-                )}
-              </div>
-            </article>
-          </a>
-        ))}
-      </div>
-    ) : (
-      <p class="text-center text-gray-500 py-12">
-        {strapiOnline ? "Aucune actualité publiée pour le moment." : "⚠️ Impossible de charger les actualités. Vérifiez que le serveur est en ligne."}
-      </p>
-    )}
-  </div>
+  <Section>
+    <nav aria-label="Filtrer par catégorie">
+      <ul class="flex flex-wrap gap-2.5">
+        {
+          filters.map((filter) => (
+            <li>
+              <a
+                href={filter.href}
+                aria-current={filter.current ? 'true' : undefined}
+                class:list={[
+                  'border-ink inline-flex min-h-11 items-center rounded-full border-[1.5px] px-4.5 text-[15px] font-semibold transition-colors',
+                  filter.current ? 'bg-ink text-white' : 'hover:bg-blush',
+                ]}
+              >
+                {filter.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      shown.length > 0 ? (
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6">
+          {shown.map((article) => (
+            <ArticleCard article={article} headingLevel="h2" withExcerpt />
+          ))}
+        </div>
+      ) : (
+        <p class="text-muted py-8 text-center">{emptyMessage}</p>
+      )
+    }
+  </Section>
 </Layout>

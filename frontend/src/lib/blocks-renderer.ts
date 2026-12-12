@@ -12,7 +12,7 @@ export function renderChildren(children: any[]): string {
   return children.map((child: any) => {
     if (child.type === 'link') {
       const inner = renderChildren(child.children);
-      return `<a href="${child.url}" target="_blank" rel="noopener noreferrer" class="text-brand hover:underline">${inner}</a>`;
+      return `<a href="${escapeHtml(child.url ?? '')}" target="_blank" rel="noopener noreferrer" class="text-brand hover:underline">${inner}</a>`;
     }
     if (child.type === 'text') {
       let text = escapeHtml(child.text || '');
